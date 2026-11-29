@@ -24,18 +24,59 @@ php artisan upmove:admin test  # optioneel: testaccount beheerder maken (/admin)
 
 Testaccount: gebruikersnaam `test` (of `test@example.com`), wachtwoord `password`.
 
-## Ontwikkelen in de browser
+## Ontwikkelen in de browser (XAMPP + Laravel Herd)
 
-De pagina's halen hun gegevens bij de API. `php artisan serve` verwerkt maar één verzoek tegelijk, dus start
-de API en de app als twee servers (zet in `.env`: `UPMOVE_API_URL=http://127.0.0.1:8124/api/v1`):
+De pagina's halen hun gegevens bij de API (`/api/v1`); Herd draait de app en de API samen.
+
+Eenmalig:
+
+1. XAMPP Control Panel → **Config** → vink bij *Autostart of modules* alleen **MySQL** aan.
+   Apache van XAMPP is niet nodig en moet uit blijven: anders vangt die `https://` af.
+2. Laat Herd de projectmap serveren (Herd → Sites, of `herd link project-in-beweging` in de map) en zet
+   HTTPS uit, want PHP vertrouwt het certificaat van Herd niet bij de API-aanroepen:
+
+   ```bash
+   herd unsecure project-in-beweging
+   ```
+3. In `.env` (staat zo al in `.env.example`):
+
+   ```
+   APP_URL=http://project-in-beweging.test
+   UPMOVE_API_URL=http://project-in-beweging.test/api/v1
+   ```
+
+Daarna elke keer: XAMPP openen (MySQL start vanzelf), Herd openen, en tijdens het coderen
+
+```bash
+npm run dev                    # Vite + Tailwind met hot reload
+```
+
+Open **http://**project-in-beweging.test (met `http://`; springt de browser naar `https://`, gebruik dan een
+incognitovenster of verwijder de oude omleiding via `chrome://net-internals/#hsts`).
+Het admin-dashboard staat op `/admin`.
+
+### Zonder Herd
+
+`php artisan serve` verwerkt maar één verzoek tegelijk, dus start de API en de app als twee servers
+(zet in `.env`: `UPMOVE_API_URL=http://127.0.0.1:8124/api/v1` en `APP_URL=http://localhost:8000`):
 
 ```bash
 php artisan serve --port=8124  # API (+ admin-dashboard)
 php artisan serve              # de app: http://127.0.0.1:8000
-npm run dev                    # Vite + Tailwind met hot reload (altijd aan laten staan tijdens het coderen)
+npm run dev
 ```
 
-Het admin-dashboard staat op `/admin`.
+### Bekende problemen
+
+- **"Geen verbinding met de server"** bij inloggen: de API is niet bereikbaar. Controleer `UPMOVE_API_URL`
+  in `.env` en draai daarna `php artisan config:clear`.
+- **"Not Found … Apache … Port 443"**: de browser gebruikt `https://` en Apache van XAMPP antwoordt. Stop
+  Apache in XAMPP en gebruik `http://`.
+- **500-fout / "Kan geen verbinding maken … Port: 3306"**: MySQL draait niet; start het in XAMPP.
+- **"No application encryption key"**: `php artisan key:generate`.
+- **"Target class [view] does not exist"** of **"Class … not found"**: `composer install` (na een `git pull`).
+
+Na elke `git pull`: `composer install`, `npm install` en `php artisan migrate`.
 
 ## Draaien als mobiele app
 

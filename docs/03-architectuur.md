@@ -1,8 +1,8 @@
 # 03 · Architectuur van de Laravel-versie
 
-> Alle gegevens staan in **MySQL** op de server. De controllers hieronder (de schermen van de app) halen ze
-> via de API op met `App\Services\Api\UpMoveApi`; de API-controllers staan in `app/Http/Controllers/Api/V1`.
-> Zie `docs/08-api.md`.
+> Alle gegevens staan in **MySQL** (lokaal: XAMPP, database `upmove`). De controllers hieronder lezen en
+> schrijven die rechtstreeks met Eloquent; de challenge-regels staan in `ChallengeService`. Er is (voorlopig)
+> geen API en geen mobiele app.
 
 ## Overzicht
 
@@ -35,7 +35,6 @@ resources/
     settings/index.blade.php
     settings/account.blade.php
 routes/web.php
-tests/Feature/                AuthTest, ChallengeTest, AccountTest, ActivityTest
 ```
 
 ## Routes
@@ -133,9 +132,9 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
 - Het overzicht onder het formulier toont de **laatste 5**. Bij **meer dan 5** verschijnt de link naar
   `/activiteiten/overzicht`: alle activiteiten met afbeelding en volledige beschrijving, **5 per pagina**.
 - Afbeeldingen staan in `storage/app/public/activities/{user_id}` (schijf `public`). `Activity::imageUrl()`
-  geeft in de browser (met `storage:link`) direct `/storage/...` terug, zonder PHP-request. In de NativePHP-app
-  (die geen bestanden buiten `public/` serveert) is het een ondertekende URL naar `activities.image`; die route
-  draait zonder `web`-middleware (geen sessie/cookies), zodat elke afbeelding zo licht mogelijk is.
+  geeft met `php artisan storage:link` direct `/storage/...` terug, zonder PHP-request. Zonder die link is het
+  een ondertekende URL naar `activities.image`; die route draait zonder `web`-middleware (geen sessie/cookies),
+  zodat elke afbeelding zo licht mogelijk is.
 
 ## Samen in beweging (`CommunityController`)
 
@@ -153,11 +152,8 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
   De controller geeft dan `{html, error}` terug: de bijgewerkte `<x-community-card>` (422 bij een lege
   reactie), en het script vervangt de kaart op zijn plek. Mislukt de fetch, dan wordt het formulier
   gewoon verstuurd (met herladen).
-- Activiteiten staan op de server: iedereen ziet dezelfde feed, op elke telefoon.
-- **Afbeelding kiezen**: in de browser een gewone bestandsupload; in de NativePHP-app de native
-  galerijkiezer (`nativephp/mobile-camera`). Die geeft een pad op het toestel terug (`native_image_path`).
-  Dat pad wordt alleen geaccepteerd in de app, alleen uit de map `Gallery/` van de plugin met de naam
-  `gallery_selected_*`, en alleen als het een echte afbeelding is. Daarna wordt de tijdelijke kopie verwijderd.
+- Activiteiten staan in de database: iedereen ziet dezelfde feed.
+- **Afbeelding kiezen**: een gewone bestandsupload met voorbeeldweergave (`activities.js`).
 - Bij het verwijderen van een account worden ook de afbeeldingen verwijderd.
 
 ## Aanmelden en registreren (`AuthController`)
@@ -252,7 +248,7 @@ Voltooien gebeurt in één databasetransactie: completion-rij invoegen (een dubb
 | `footer-nav.js` | schermwissel zonder herladen | – |
 | `login.js` | login ↔ registratie | – |
 | `account-page.js` | verwijderdialoog, wachtwoordcontrole | – |
-| `activities.js` | afbeelding kiezen (native galerij of bestandsupload + voorbeeld) | – |
+| `activities.js` | afbeelding kiezen (bestandsupload + voorbeeld) | – |
 
 `app-settings.js` wordt in de `<head>` geladen (niet als module), zodat dark mode wordt toegepast
 vóórdat de pagina wordt getekend, net als vroeger.

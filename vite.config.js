@@ -2,7 +2,6 @@ import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import { google } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
-import { nativephpMobile, nativephpHotFile } from './vendor/nativephp/mobile/resources/js/vite-plugin.js';
 
 export default defineConfig({
     plugins: [
@@ -21,9 +20,8 @@ export default defineConfig({
                 'resources/js/admin/admin.js',
             ],
             refresh: true,
-            hotFile: nativephpHotFile(),
             // Montserrat wordt bij het bouwen gedownload en lokaal meegebundeld,
-            // zodat de app ook zonder internet het juiste lettertype toont.
+            // zodat de site geen externe lettertype-CDN nodig heeft.
             fonts: [
                 google('Montserrat', {
                     weights: [400, 500, 600, 700],
@@ -32,7 +30,6 @@ export default defineConfig({
             ],
         }),
         tailwindcss(),
-        nativephpMobile(),
     ],
     server: {
         watch: {

@@ -18,8 +18,5 @@
     },
     "dependencies": {
         "axios": "^1.21.1"
-    },
-    "imports": {
-        "#nativephp": "./vendor/nativephp/mobile/resources/dist/native.js"
     }
 }

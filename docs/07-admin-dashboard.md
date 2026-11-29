@@ -12,7 +12,6 @@ app/Console/Commands/         MakeAdminCommand (upmove:admin)
 routes/admin.php              alle admin-routes (geladen in bootstrap/app.php)
 resources/views/admin/        layout, dashboard, users/, challenges/, activities/, logs/, partials/
 resources/js/admin/admin.js   bevestigdialoog bij verwijderen + afbeeldingsvoorbeeld
-tests/Feature/Admin/          tests voor toegang, gebruikers, challenges, activiteiten en logs
 ```
 
 ## Toegang
@@ -52,7 +51,7 @@ tests/Feature/Admin/          tests voor toegang, gebruikers, challenges, activi
 
 - Moeilijkheid: kies Beginner, Gevorderd of Expert (`Challenge::DIFFICULTIES`); andere waarden worden geweigerd.
 - Afbeelding: een bestand in `public/` (bijv. `images/challenges/foto.jpg`) of een https-URL.
-  Uploaden kan (nog) niet: de NativePHP-app serveert alleen bestanden uit `public/`.
+  Uploaden kan (nog) niet.
 - Verwijderen: voltooiingen verdwijnen mee, verdiende XP blijft staan; wie de challenge open had,
   krijgt bij het volgende bezoek een nieuwe.
 
@@ -64,5 +63,6 @@ als het account wordt verwijderd (`user_id` wordt `null`). Er worden geen wachtw
 
 ## Eén centrale database
 
-Het dashboard draait op de server en leest rechtstreeks uit MySQL: je ziet alle gebruikers, challenges,
-activiteiten en logs van de app. Een challenge die je hier toevoegt, zien alle telefoons direct via de API.
+Het dashboard leest rechtstreeks uit dezelfde MySQL-database als de site: je ziet alle gebruikers,
+challenges, activiteiten en logs. Een challenge die je hier toevoegt, staat direct bij iedereen onder "Leren".
+Je opent het via **Instellingen → Beheer → Admin dashboard** (alleen zichtbaar voor beheerders) of op `/admin`.

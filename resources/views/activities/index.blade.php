@@ -61,28 +61,12 @@
                     <div class="p-4">
                         <span class="settings-label mb-1.5 block text-[11px] font-semibold text-[#5f6672]">Afbeelding <span class="font-medium">(optioneel)</span></span>
 
-                        @if ($isNative)
-                            {{-- In de app: native galerijkiezer (NativePHP camera-plugin). --}}
-                            <input type="hidden" name="native_image_path" id="activity-native-image" value="">
-                            <button
-                                type="button"
-                                id="activity-pick-image"
-                                class="settings-button flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#d5d9df] bg-[#f4f6f8] px-3 py-3 text-[12px] font-bold text-[#5c616a] transition active:scale-[0.99]">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                    <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7" />
-                                    <circle cx="9" cy="10" r="1.6" stroke="currentColor" stroke-width="1.5" />
-                                    <path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
-                                </svg>
-                                <span id="activity-pick-label">Kies een afbeelding</span>
-                            </button>
-                        @else
-                            <input
-                                type="file"
-                                name="image"
-                                id="activity-image"
-                                accept="image/jpeg,image/png,image/webp,image/gif,image/heic"
-                                class="account-input block w-full rounded-xl border border-[#e5e8ec] bg-white px-3 py-2 text-[12px] font-medium text-[#5c616a] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-orange-soft file:px-3 file:py-1.5 file:text-[12px] file:font-bold file:text-orange">
-                        @endif
+                        <input
+                            type="file"
+                            name="image"
+                            id="activity-image"
+                            accept="image/jpeg,image/png,image/webp,image/gif,image/heic"
+                            class="account-input block w-full rounded-xl border border-[#e5e8ec] bg-white px-3 py-2 text-[12px] font-medium text-[#5c616a] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-orange-soft file:px-3 file:py-1.5 file:text-[12px] file:font-bold file:text-orange">
 
                         <img id="activity-image-preview" alt="" class="mt-3 hidden h-40 w-full rounded-xl object-cover">
                     </div>

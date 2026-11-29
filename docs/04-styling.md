@@ -71,7 +71,7 @@ De aanmeldpagina is bewust altijd licht (`.auth-page`).
 ## Iconen
 
 De README vroeg om iconoir-iconen (`<i class="iconoir-…"></i>`, zie https://iconoir.com/). Het CDN-stylesheet
-staat nog in de layout, zodat dit blijft werken als het toestel online is. Voor volledig offline gebruik:
+staat nog in de layout, zodat dit blijft werken als je online bent. Voor volledig offline gebruik:
 `npm i iconoir` en in `resources/css/app.css` `@import "iconoir/css/iconoir.css";` toevoegen
 (maakt de CSS-bundel groter). De huidige schermen gebruiken alleen inline SVG's.
 
@@ -79,7 +79,7 @@ staat nog in de layout, zodat dit blijft werken als het toestel online is. Voor 
 
 ```bash
 npm run dev     # Vite dev-server met hot reload
-npm run build   # productiebuild (nodig vóór native:run)
+npm run build   # productiebuild (public/build), nodig als npm run dev niet draait
 ```
 
 Klassen die alleen dynamisch (in JS) worden toegevoegd, moeten in de `@source inline(...)`-regel

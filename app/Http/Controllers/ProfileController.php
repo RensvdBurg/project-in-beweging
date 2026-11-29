@@ -2,42 +2,42 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\Api\UpMoveApi;
+use App\Models\Activity;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Profiel van een gebruiker, te openen via de ranglijst of een activiteit op home (via de API).
+ * Profiel van een gebruiker, te openen via de ranglijst of een activiteit op home.
  */
 class ProfileController extends Controller
 {
     public const PER_PAGE = 5;
 
-    public function __construct(private readonly UpMoveApi $api) {}
-
-    public function show(Request $request, int $user): View|RedirectResponse
+    public function show(Request $request, User $user): View|RedirectResponse
     {
         $from = $request->query('from') === 'home' ? 'home' : 'ranglijst';
-        $profile = $this->api->profile($user);
 
-        $activities = $this->api
-            ->userActivities($user, max(1, $request->integer('activity_page', 1)), self::PER_PAGE, 'activity_page')
+        $activities = Activity::query()
+            ->whereBelongsTo($user)
+            ->forFeed($request->user())
+            ->paginate(self::PER_PAGE, pageName: 'activity_page')
             ->withQueryString()
             ->fragment('profile-activities-title');
 
-        // Te hoog paginanummer? Dan naar de laatste pagina (zoals vroeger).
+        // Te hoog paginanummer? Dan naar de laatste pagina.
         if ($activities->isEmpty() && $activities->currentPage() > 1) {
             return redirect()->route('profile.show', [
-                'user' => $user,
+                'user' => $user->id,
                 'from' => $from,
                 'activity_page' => $activities->lastPage(),
             ]);
         }
 
         return view('profile.show', [
-            'profile' => $profile['user'],
-            'profileRank' => $profile['rank'],
+            'profile' => $user,
+            'profileRank' => $user->leaderboardRank(),
             'activities' => $activities,
             'returnToHome' => $from === 'home',
             'from' => $from,

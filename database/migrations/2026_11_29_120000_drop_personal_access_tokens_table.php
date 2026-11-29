@@ -1,18 +1,21 @@
 <?php
 
-use App\Support\ServerOnlyMigration;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    use ServerOnlyMigration;
-
     /**
-     * Run the migrations.
+     * De API (Laravel Sanctum) is verwijderd: de website logt in met een gewone sessie.
+     * Bestaande databases hadden nog de tokentabel van Sanctum; die ruimen we op.
      */
     public function up(): void
+    {
+        Schema::dropIfExists('personal_access_tokens');
+    }
+
+    public function down(): void
     {
         Schema::create('personal_access_tokens', function (Blueprint $table) {
             $table->id();
@@ -24,13 +27,5 @@ return new class extends Migration
             $table->timestamp('expires_at')->nullable()->index();
             $table->timestamps();
         });
-    }
-
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        Schema::dropIfExists('personal_access_tokens');
     }
 };

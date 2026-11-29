@@ -271,15 +271,9 @@
                             Ma t/m Vr · 08:30 - 17:00
                         </div>
 
-                        {{-- Status van de meldingen op deze telefoon --}}
+                        {{-- Meldingen komen later met de mobiele app. --}}
                         <p id="work-notification-status" class="settings-description mt-2 px-1 text-[11px] leading-relaxed text-[#656c77]" role="status">
-                            @if (! $phoneNotifications)
-                                Meldingen krijg je alleen in de UpMove-app op je telefoon.
-                            @elseif ($notificationPermission === 'denied')
-                                Meldingen staan uit voor UpMove. Zet ze aan in de instellingen van je telefoon.
-                            @else
-                                Staat dit aan, dan krijg je binnen deze tijden elke <span data-work-frequency>{{ $settings['frequency'] ?? 45 }}</span> minuten een beweegherinnering en een melding bij elke nieuwe opdracht, ook als de app dicht is.
-                            @endif
+                            Meldingen krijg je alleen in de UpMove-app op je telefoon.
                         </p>
 
 

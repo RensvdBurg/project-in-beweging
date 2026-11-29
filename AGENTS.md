@@ -17,6 +17,9 @@ Lees eerst `docs/03-architectuur.md` (routes, schema, bedrijfsregels) en `docs/0
   er is geen API en geen SQLite. Schemawijzigingen altijd via een migratie; standaarddata (zoals challenges)
   hoort in een migratie, niet (alleen) in een seeder.
 - Challenge-logica hoort in `app/Services/ChallengeService.php`, niet in controllers of views.
+- **Admin-dashboard: alle code in de map `admin/`** (namespace `Admin\`, views als `admin::…`, eigen
+  `admin/resources/css/admin.css` en `admin/resources/js/admin.js`). Zet daar geen code van de site in, en
+  geen admin-code in `app/` of `resources/` (alleen de modellen en `ChallengeService` worden gedeeld).
 - Geen hardgecodeerde URL's: gebruik `route()` en `asset()`; assets via `@vite`.
 - Nieuwe JS-entrypoints toevoegen aan `input` in `vite.config.js`.
 - Geen externe CDN's nodig maken voor kernfunctionaliteit: scripts, lettertypen en afbeeldingen blijven

@@ -1,0 +1,322 @@
+/*
+ * Styling van het admin-dashboard (los van resources/css/app.css van de site).
+ * Zelfde kleuren als de site; dark mode volgt de instelling van de beheerder.
+ */
+@import "tailwindcss";
+
+@source "../views";
+@source "../js";
+
+@theme {
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+
+  --color-orange: #ff6b4a;
+  --color-orange-soft: #ffe8e1;
+  --color-teal: #2ec4b6;
+  --color-teal-soft: #e8faf7;
+  --color-teal-text: #18796f;
+  --color-muted: #656c77;
+  --color-ink: #20242a;
+}
+
+/* ==========================================
+   BASIS
+   ========================================== */
+
+html {
+  scrollbar-gutter: stable;
+}
+
+.admin-body {
+  min-height: 100dvh;
+  background: #f7f8fa;
+  color: #20242a;
+  font-family: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================
+   ONDERDELEN
+   ========================================== */
+
+@layer components {
+  /* Witte kaart (lijsten, formulieren, statistieken) */
+  .admin-card {
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 4px 14px rgba(20, 28, 38, 0.05);
+  }
+
+  .admin-card-hover {
+    transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  }
+
+  .admin-card-hover:hover {
+    background: #fafbfc;
+    box-shadow: 0 8px 22px rgba(20, 28, 38, 0.08);
+  }
+
+  .admin-muted {
+    color: #656c77;
+  }
+
+  .admin-label {
+    color: #5f6672;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+
+  .admin-divider {
+    border-color: #eceef2;
+  }
+
+  /* Rijen in een lijst: lijn ertussen, niet boven de eerste */
+  .admin-row + .admin-row {
+    border-top: 1px solid #eceef2;
+  }
+
+  /* Invoervelden */
+  .admin-input {
+    width: 100%;
+    border: 1px solid #e5e8ec;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #20242a;
+    padding: 0.625rem 0.75rem;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .admin-input::placeholder {
+    color: #8f96a0;
+  }
+
+  .admin-input:focus {
+    border-color: #ff6b4a;
+    box-shadow: 0 0 0 3px rgb(255 107 74 / 18%);
+  }
+
+  .admin-input[aria-invalid="true"] {
+    border-color: #dc2626;
+  }
+
+  /* Knoppen */
+  .admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border-radius: 12px;
+    padding: 0.625rem 1rem;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color 150ms ease, filter 150ms ease, transform 100ms ease;
+  }
+
+  .admin-btn:active {
+    transform: scale(0.97);
+  }
+
+  .admin-btn:focus-visible,
+  .admin-icon-btn:focus-visible,
+  .admin-nav-link:focus-visible {
+    outline: 2px solid #ff6b4a;
+    outline-offset: 2px;
+  }
+
+  .admin-btn-primary {
+    background: #ff6b4a;
+    color: #ffffff;
+  }
+
+  .admin-btn-primary:hover {
+    filter: brightness(0.95);
+  }
+
+  .admin-btn-secondary {
+    background: #f4f6f8;
+    color: #20242a;
+  }
+
+  .admin-btn-secondary:hover {
+    background: #eceff2;
+  }
+
+  .admin-btn-danger {
+    color: #dc2626;
+  }
+
+  .admin-btn-danger:hover {
+    background: #fef2f2;
+  }
+
+  .admin-btn-sm {
+    padding: 0.5rem 0.75rem;
+  }
+
+  /* Ronde icoonknop (terug-pijltje, home en uitloggen op de telefoon) */
+  .admin-icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #20242a;
+    box-shadow: 0 2px 8px rgba(20, 28, 38, 0.08);
+    transition: background-color 150ms ease, transform 100ms ease;
+  }
+
+  .admin-icon-btn:hover {
+    background: #f4f6f8;
+  }
+
+  .admin-icon-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* Navigatie (zijbalk en tabs op de telefoon) */
+  .admin-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 12px;
+    padding: 0.625rem 0.75rem;
+    color: #656c77;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .admin-nav-link:hover {
+    background: #f4f6f8;
+    color: #20242a;
+  }
+
+  .admin-nav-link[aria-current="page"] {
+    background: #ff6b4a;
+    color: #ffffff;
+  }
+
+  .admin-sidebar {
+    background: #ffffff;
+    border-right: 1px solid #eceef2;
+  }
+
+  .admin-topbar {
+    background: rgb(247 248 250 / 88%);
+    backdrop-filter: blur(10px);
+  }
+
+  .admin-avatar {
+    background: #ffe8e1;
+    color: #ff6b4a;
+  }
+
+  .admin-dialog[open] {
+    display: block;
+  }
+
+  .admin-dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+    backdrop-filter: blur(2px);
+  }
+}
+
+/* ==========================================
+   DARK MODE (instelling van de beheerder)
+   ========================================== */
+
+html.upmove-dark {
+  color-scheme: dark;
+}
+
+html.upmove-dark .admin-body {
+  background: #151920;
+  color: #f4f5f7;
+}
+
+@layer components {
+html.upmove-dark .admin-card,
+html.upmove-dark .admin-sidebar,
+html.upmove-dark .admin-icon-btn,
+html.upmove-dark .admin-dialog {
+  background: #202630;
+  color: #f4f5f7;
+}
+
+html.upmove-dark .admin-sidebar {
+  border-color: #343b46;
+}
+
+html.upmove-dark .admin-topbar {
+  background: rgb(21 25 32 / 88%);
+}
+
+html.upmove-dark .admin-card-hover:hover,
+html.upmove-dark .admin-icon-btn:hover,
+html.upmove-dark .admin-nav-link:hover {
+  background: #2a313c;
+  color: #f4f5f7;
+}
+
+html.upmove-dark .admin-nav-link[aria-current="page"] {
+  background: #ff6b4a;
+  color: #ffffff;
+}
+
+html.upmove-dark .admin-muted,
+html.upmove-dark .admin-label,
+html.upmove-dark .admin-nav-link {
+  color: #a3acba;
+}
+
+html.upmove-dark .admin-divider,
+html.upmove-dark .admin-row + .admin-row {
+  border-color: #343b46;
+}
+
+html.upmove-dark .admin-input {
+  border-color: #3c4654;
+  background: #2a313c;
+  color: #f4f5f7;
+}
+
+html.upmove-dark .admin-btn-secondary {
+  background: #2a313c;
+  color: #f4f5f7;
+}
+
+html.upmove-dark .admin-btn-secondary:hover {
+  background: #343b46;
+}
+
+html.upmove-dark .admin-btn-danger:hover {
+  background: rgb(220 38 38 / 15%);
+}
+
+}
+
+html.upmove-dark .admin-avatar,
+html.upmove-dark .bg-orange-soft {
+  background: #382823;
+}
+
+html.upmove-dark .bg-teal-soft {
+  background: #203a37;
+}
+
+html.upmove-dark .bg-red-50 {
+  background: rgb(220 38 38 / 15%);
+}
+
+html.upmove-dark .bg-\[\#f4f6f8\] {
+  background: #2a313c;
+}

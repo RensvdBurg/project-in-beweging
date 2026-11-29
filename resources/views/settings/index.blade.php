@@ -62,8 +62,8 @@
             </section>
 
 
-            @if ($user->is_admin)
-                <!-- Alleen voor beheerders: naar het admin-dashboard. -->
+            @if ($user->is_admin && Route::has('admin.dashboard'))
+                <!-- Alleen voor beheerders: naar het admin-dashboard (map admin/). -->
                 <section class="mb-6">
                     <h2 class="settings-label mb-2 px-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#5f6672]">
                         Beheer

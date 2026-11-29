@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import laravel from 'laravel-vite-plugin';
+import laravel, { refreshPaths } from 'laravel-vite-plugin';
 import { google } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -17,9 +17,11 @@ export default defineConfig({
                 'resources/js/community.js',
                 'resources/js/learn.js',
                 'resources/css/learn-page-transition.css',
-                'resources/js/admin/admin.js',
+                // Admin-dashboard (alles in de map admin/)
+                'admin/resources/css/admin.css',
+                'admin/resources/js/admin.js',
             ],
-            refresh: true,
+            refresh: [...refreshPaths, 'admin/**'],
             // Montserrat wordt bij het bouwen gedownload en lokaal meegebundeld,
             // zodat de site geen externe lettertype-CDN nodig heeft.
             fonts: [

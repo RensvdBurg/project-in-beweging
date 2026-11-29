@@ -1,0 +1,27 @@
+<?php
+
+use Admin\Http\Controllers\ActivityController;
+use Admin\Http\Controllers\ChallengeController;
+use Admin\Http\Controllers\DashboardController;
+use Admin\Http\Controllers\LogController;
+use Admin\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Admin-dashboard. Geladen door Admin\AdminServiceProvider met prefix /admin, routenamen admin.*
+| en middleware web + auth + admin (alleen gebruikers met users.is_admin).
+*/
+
+Route::get('/', DashboardController::class)->name('dashboard');
+
+Route::resource('gebruikers', UserController::class)
+    ->except('show')
+    ->parameters(['gebruikers' => 'user'])
+    ->names('users');
+
+Route::resource('challenges', ChallengeController::class)->except('show');
+
+Route::get('/activiteiten', [ActivityController::class, 'index'])->name('activities.index');
+Route::delete('/activiteiten/{activity}', [ActivityController::class, 'destroy'])->name('activities.destroy');
+
+Route::get('/logs', [LogController::class, 'index'])->name('logs.index');

@@ -1,18 +1,36 @@
 # 07 · Admin-dashboard
 
-Beheeromgeving op `/admin` in dezelfde stijl als de app. Alle admin-code staat in eigen mappen:
+Beheeromgeving op `/admin` in dezelfde kleuren als de site. **Alle admin-code staat in één map, `admin/`**
+(namespace `Admin\`), zodat de site later naar een app kan zonder dat het dashboard mee hoeft te veranderen:
 
 ```
-app/Http/Controllers/Admin/   DashboardController, UserController, ChallengeController,
+admin/
+  AdminServiceProvider.php    laadt alles hieronder (staat in bootstrap/providers.php)
+  routes.php                  alle admin-routes (prefix /admin, namen admin.*)
+  Http/Controllers/           DashboardController, UserController, ChallengeController,
                               ActivityController, LogController
-app/Http/Requests/Admin/      UserRequest, ChallengeRequest (validatie)
-app/Http/Middleware/          EnsureUserIsAdmin (alias "admin")
-app/Models/AuditLog.php       logregels + AuditLog::record()
-app/Console/Commands/         MakeAdminCommand (upmove:admin)
-routes/admin.php              alle admin-routes (geladen in bootstrap/app.php)
-resources/views/admin/        layout, dashboard, users/, challenges/, activities/, logs/, partials/
-resources/js/admin/admin.js   bevestigdialoog bij verwijderen + afbeeldingsvoorbeeld
+  Http/Requests/              UserRequest, ChallengeRequest (validatie)
+  Http/Middleware/            EnsureUserIsAdmin (alias "admin")
+  Console/                    MakeAdminCommand (upmove:admin)
+  resources/views/            layout, dashboard, users/, challenges/, activities/, logs/, partials/
+                              (in code: view('admin::users.index'), @include('admin::partials.field'))
+  resources/css/admin.css     eigen Tailwind-bundel met de kleuren van de site + dark mode
+  resources/js/admin.js       bevestigdialoog bij verwijderen + afbeeldingsvoorbeeld
 ```
+
+Gedeeld met de site zijn alleen de **modellen** (`app/Models`, waaronder `AuditLog`) en `ChallengeService`:
+dat is de database, en die hoort bij allebei. De site linkt alleen naar `route('admin.dashboard')` vanaf
+de instellingenpagina.
+
+## Indeling van het scherm
+
+- **Laptop/desktop:** zijbalk links met de onderdelen, onderaan wie er is ingelogd, **Naar de app** (home)
+  en **Uitloggen** (naar `/login`).
+- **Telefoon:** bovenbalk met een home- en een uitlogknop, daaronder de onderdelen als tabs.
+- **Terug-pijltje** linksboven naast de titel: op een overzicht terug naar het dashboard, bij bewerken of
+  aanmaken terug naar het overzicht. Het dashboard zelf heeft geen pijltje.
+- Een pagina vult in de layout de secties `title`, `heading`, `subheading`, `back` (URL van het pijltje)
+  en `actions` (knoppen rechts naast de titel).
 
 ## Toegang
 
@@ -26,7 +44,7 @@ resources/js/admin/admin.js   bevestigdialoog bij verwijderen + afbeeldingsvoorb
   ```
 
 - Daarna kan een beheerder in het dashboard andere gebruikers beheerder maken.
-- Beheerders zien in **Instellingen** een kaart "Admin dashboard".
+- Beheerders zien in **Instellingen → Beheer** een kaart "Admin dashboard".
 - Je kunt je eigen beheerdersrechten niet weghalen en je eigen account hier niet verwijderen
   (dat laatste kan via Instellingen › Account).
 

@@ -1,6 +1,7 @@
 <?php
 
 use Admin\Http\Controllers\ActivityController;
+use Admin\Http\Controllers\AnnouncementController;
 use Admin\Http\Controllers\ChallengeController;
 use Admin\Http\Controllers\DashboardController;
 use Admin\Http\Controllers\FriendshipController;
@@ -24,6 +25,12 @@ Route::resource('challenges', ChallengeController::class)->except('show');
 
 Route::get('/activiteiten', [ActivityController::class, 'index'])->name('activities.index');
 Route::delete('/activiteiten/{activity}', [ActivityController::class, 'destroy'])->name('activities.destroy');
+
+Route::resource('mededelingen', AnnouncementController::class)
+    ->except('show')
+    ->parameters(['mededelingen' => 'announcement'])
+    ->names('announcements');
+Route::patch('/mededelingen/{announcement}/aan-uit', [AnnouncementController::class, 'toggle'])->name('announcements.toggle');
 
 Route::get('/vrienden', [FriendshipController::class, 'index'])->name('friendships.index');
 Route::delete('/vrienden/{friendship}', [FriendshipController::class, 'destroy'])->name('friendships.destroy');

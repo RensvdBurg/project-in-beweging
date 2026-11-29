@@ -238,6 +238,63 @@ html {
 }
 
 /* ==========================================
+   GRAFIEKEN (partials/bar-chart.blade.php)
+   Oranje gevalideerd: #ff6b4a op wit, #f5643f op donker (dataviz-validator).
+   ========================================== */
+
+@layer components {
+  .admin-chart-grid {
+    background: #eceef2;
+  }
+
+  .admin-chart-bar {
+    background: #ff6b4a;
+    transition: filter 120ms ease;
+  }
+
+  .admin-chart-slot:hover .admin-chart-bar,
+  .admin-chart-slot:focus-visible .admin-chart-bar {
+    filter: brightness(1.12);
+  }
+
+  .admin-chart-slot:focus-visible {
+    box-shadow: inset 0 0 0 2px #ff6b4a;
+    border-radius: 6px;
+  }
+
+  .admin-chart-peak,
+  .admin-chart-strong {
+    color: #20242a;
+  }
+
+  .admin-chart-tooltip {
+    background: #ffffff;
+    color: #20242a;
+    border: 1px solid #eceef2;
+    white-space: nowrap;
+  }
+
+  html.upmove-dark .admin-chart-grid {
+    background: #343b46;
+  }
+
+  html.upmove-dark .admin-chart-bar {
+    background: #f5643f;
+  }
+
+  html.upmove-dark .admin-chart-peak,
+  html.upmove-dark .admin-chart-strong {
+    color: #f4f5f7;
+  }
+
+  html.upmove-dark .admin-chart-tooltip {
+    background: #2a313c;
+    color: #f4f5f7;
+    border-color: #3c4654;
+  }
+}
+
+/* ==========================================
    DARK MODE (instelling van de beheerder)
    ========================================== */
 

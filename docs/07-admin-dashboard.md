@@ -8,6 +8,7 @@ admin/
   AdminServiceProvider.php    laadt alles hieronder (staat in bootstrap/providers.php)
   routes.php                  alle admin-routes (prefix /admin, namen admin.*)
   Http/Controllers/           DashboardController, UserController, ChallengeController, FriendshipController,
+                              AnnouncementController,
                               ActivityController, LogController
   Http/Requests/              UserRequest, ChallengeRequest (validatie)
   Http/Middleware/            EnsureUserIsAdmin (alias "admin")
@@ -63,6 +64,9 @@ de instellingenpagina.
 | DELETE | `/admin/challenges/{challenge}` | `admin.challenges.destroy` | `ChallengeService::delete()` |
 | GET | `/admin/activiteiten` | `admin.activities.index` | activiteiten van iedereen + zoeken |
 | DELETE | `/admin/activiteiten/{activity}` | `admin.activities.destroy` | verwijderen (met afbeelding, likes, reacties) |
+| GET/POST | `/admin/mededelingen`, `/admin/mededelingen/create` | `admin.announcements.index`/`create`/`store` | mededelingen bekijken en plaatsen |
+| GET/PUT/DELETE | `/admin/mededelingen/{announcement}`(`/edit`) | `admin.announcements.edit`/`update`/`destroy` | bewerken en verwijderen |
+| PATCH | `/admin/mededelingen/{announcement}/aan-uit` | `admin.announcements.toggle` | snel aan- of uitzetten |
 | GET | `/admin/vrienden` | `admin.friendships.index` | vriendschappen en verzoeken, filter op status (`?status=accepted` of `pending`) en zoeken (`?q=`), 20 per pagina |
 | DELETE | `/admin/vrienden/{friendship}` | `admin.friendships.destroy` | vriendschap of verzoek verwijderen (gelogd) |
 | GET | `/admin/logs` | `admin.logs.index` | logboek, filter op soort (`?action=`) en zoeken, 30 per pagina |
@@ -74,6 +78,21 @@ de instellingenpagina.
   Uploaden kan (nog) niet.
 - Verwijderen: voltooiingen verdwijnen mee, verdiende XP blijft staan; wie de challenge open had,
   krijgt bij het volgende bezoek een nieuwe.
+
+## Grafieken (dashboard)
+
+- **Actieve gebruikers per dag** (laatste 30 dagen): unieke gebruikers met een logregel die dag (inloggen,
+  challenge voltooien, activiteit plaatsen, beheren; mislukte logins tellen niet).
+- **Voltooide challenges per week** (laatste 12 weken, maandag t/m zondag): rijen in `challenge_completions`.
+- `admin/resources/views/partials/bar-chart.blade.php`: staven van max. 24px, hover/focus-tooltip
+  (`admin.js`), piekwaarde als label en een tabelweergave. Oranje `#ff6b4a`, in dark mode `#f5643f`.
+
+## Mededelingen
+
+- Tabel `announcements`: optionele titel (80), bericht (300), aan/uit en optioneel "zichtbaar tot".
+- Zichtbaar op Home (`Announcement::visible()`, max. 3, nieuwste eerst) zolang hij aan staat en niet verlopen is.
+- Gebruikers kunnen een mededeling wegklikken; `home.js` onthoudt dat in de browser. Na bewerken komt hij terug.
+- Plaatsen, bewerken, aan/uit en verwijderen komen in het logboek.
 
 ## Logs (`audit_logs`)
 

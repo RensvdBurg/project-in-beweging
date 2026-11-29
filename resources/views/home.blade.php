@@ -25,6 +25,32 @@
       </div>
     </header>
 
+    {{-- Mededelingen van beheerders (admin-dashboard → Mededelingen). Wegklikken onthoudt home.js per mededeling. --}}
+    @foreach ($announcements as $announcement)
+      <section
+        class="announcement-card home-motion mb-4 flex w-full items-start gap-3 rounded-[18px] border-[1.5px] p-3.5 text-left sm:p-4"
+        data-announcement="{{ $announcement->id }}-{{ $announcement->updated_at?->timestamp }}"
+        aria-label="Mededeling{{ $announcement->title ? ': '.$announcement->title : '' }}">
+        <span class="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl bg-orange text-white" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Zm12-1.5a4 4 0 0 1 0 7M18.5 6a7.5 7.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <strong class="text-[15px] font-bold tracking-tight">{{ $announcement->title ?: 'Mededeling' }}</strong>
+          <span class="announcement-message whitespace-pre-line text-[13px] leading-snug">{{ $announcement->message }}</span>
+        </span>
+        <button type="button"
+          class="home-action grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-orange transition hover:bg-orange-soft active:scale-95"
+          data-dismiss-announcement
+          aria-label="Mededeling sluiten" title="Sluiten">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </section>
+    @endforeach
+
     <div id="alert-card"
       data-user-id="{{ $user->id }}"
       data-frequency="{{ $reminderMinutes }}"

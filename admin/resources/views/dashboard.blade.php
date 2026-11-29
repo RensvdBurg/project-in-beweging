@@ -53,6 +53,26 @@
         </p>
     </section>
 
+    {{-- Grafieken: activiteit over de afgelopen tijd. --}}
+    <div class="mb-8 grid gap-6 lg:grid-cols-2">
+        @include('admin::partials.bar-chart', [
+            'id' => 'chart-active-users',
+            'title' => 'Actieve gebruikers per dag',
+            'subtitle' => 'Unieke gebruikers die iets deden · laatste 30 dagen',
+            'points' => $activeUsersPerDay,
+            'unit' => ['actieve gebruiker', 'actieve gebruikers'],
+            'every' => 7,
+        ])
+        @include('admin::partials.bar-chart', [
+            'id' => 'chart-completions',
+            'title' => 'Voltooide challenges per week',
+            'subtitle' => 'Maandag t/m zondag · laatste 12 weken',
+            'points' => $completionsPerWeek,
+            'unit' => ['voltooide challenge', 'voltooide challenges'],
+            'every' => 3,
+        ])
+    </div>
+
     <div class="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
         <section>
             <div class="mb-2.5 flex items-center justify-between px-0.5">

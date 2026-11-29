@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Activity;
+use App\Models\Announcement;
 use App\Models\Challenge;
 use App\Models\User;
 use App\Services\ChallengeService;
@@ -35,6 +36,8 @@ class HomeController extends Controller
             'noDifferentChallengeAvailable' => $current['noDifferentAvailable'],
             'challengeChangeAt' => $challenges->nextChangeAt(),
             'challengeChangesRemaining' => $challenges->changesRemaining($user),
+            // Mededelingen van beheerders bovenaan Home (maximaal 3, nieuwste eerst).
+            'announcements' => Announcement::query()->visible()->latest()->latest('id')->limit(3)->get(),
             'challengeNotice' => session('challenge_notice', ''),
             'challengeCompletionNotice' => session('challenge_completion_notice', ''),
             'communityActivities' => Activity::query()->forFeed($user)->limit(self::FEED_SIZE)->get(),

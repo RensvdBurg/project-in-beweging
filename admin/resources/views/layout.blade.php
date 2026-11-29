@@ -24,6 +24,8 @@
             'icon' => 'M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v4m-4 3h8m-6-3h4v3'],
         ['route' => 'admin.activities.index', 'active' => 'admin.activities.*', 'label' => 'Activiteiten',
             'icon' => 'M4 16l4.5-4.5a2 2 0 0 1 2.8 0L16 16m-2-2 1.5-1.5a2 2 0 0 1 2.8 0L20 14M6 20h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z'],
+        ['route' => 'admin.announcements.index', 'active' => 'admin.announcements.*', 'label' => 'Mededelingen',
+            'icon' => 'M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Zm12-1.5a4 4 0 0 1 0 7M18.5 6a7.5 7.5 0 0 1 0 12'],
         ['route' => 'admin.friendships.index', 'active' => 'admin.friendships.*', 'label' => 'Vrienden',
             'icon' => 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z'],
         ['route' => 'admin.logs.index', 'active' => 'admin.logs.*', 'label' => 'Logs',

@@ -152,6 +152,29 @@ html.upmove-dark body {
   }
 }
 
+/* Mededeling van een beheerder bovenaan Home (home.blade.php). */
+.announcement-card {
+  border-color: #ffd2c4;
+  background-color: #ffe8e1;
+}
+
+.announcement-message {
+  color: #4a4f57;
+}
+
+html.upmove-dark .announcement-card {
+  border-color: #5a3a30;
+  background-color: #382823;
+}
+
+html.upmove-dark .announcement-message {
+  color: #dce1e8;
+}
+
+html.upmove-dark .announcement-card button {
+  background-color: #2a313c;
+}
+
 /* Rood bolletje met het aantal openstaande vriendschapsverzoeken (bekericoon in de navigatie). */
 .upmove-nav-badge {
   position: absolute;

@@ -22,7 +22,6 @@ class DashboardController extends Controller
                 ['label' => 'Gebruikers', 'value' => User::query()->count(), 'route' => 'admin.users.index'],
                 ['label' => 'Challenges', 'value' => Challenge::query()->count(), 'route' => 'admin.challenges.index'],
                 ['label' => 'Activiteiten', 'value' => Activity::query()->count(), 'route' => 'admin.activities.index'],
-                ['label' => 'Voltooid vandaag', 'value' => ChallengeCompletion::query()->where('created_at', '>=', today())->count(), 'route' => 'admin.logs.index'],
             ],
             'newUsersThisWeek' => User::query()->where('created_at', '>=', now()->subDays(7))->count(),
             'totalXp' => (int) User::query()->sum('xp'),

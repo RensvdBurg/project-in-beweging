@@ -1,4 +1,4 @@
-@extends('layouts.app', ['scripts' => ['resources/css/learn-page-transition.css', 'resources/js/home.js', 'resources/js/community.js', 'resources/js/learn.js', 'resources/js/footer-nav.js']])
+@extends('layouts.app', ['scripts' => ['resources/js/home.js', 'resources/js/community.js', 'resources/js/learn.js', 'resources/js/footer-nav.js']])
 
 @section('title', 'Home | UpMove')
 
@@ -121,9 +121,8 @@
           @endif
           {{-- Uitleg over de opdracht van nu (beschrijvingspagina, met slide-overgang) --}}
           <a
-            href="{{ route('challenges.show', $selectedChallenge) }}"
-            class="home-action block w-full rounded-xl border border-teal px-4 py-3 text-center text-sm font-extrabold text-teal transition hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-            data-learn-transition>
+            href="{{ route('challenges.show', ['challenge' => $selectedChallenge, 'from' => 'home']) }}"
+            class="home-action block w-full rounded-xl border border-teal px-4 py-3 text-center text-sm font-extrabold text-teal transition hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
             Wat is dit?
           </a>
           @if ($challengeCompletionNotice !== '')

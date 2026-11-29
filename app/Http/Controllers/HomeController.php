@@ -46,8 +46,6 @@ class HomeController extends Controller
             // Leren: alle challenges op volgorde van ID.
             'challenges' => Challenge::query()->orderBy('id')->get(),
             'screen' => $request->query('screen', 'home'),
-            // Terug van een beschrijvingspagina: de slide-overgang de andere kant op.
-            'learnTransitionBack' => $request->query('screen') === 'leren' && $request->query('transition') === 'back',
         ]);
     }
 }

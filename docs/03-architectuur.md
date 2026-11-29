@@ -175,10 +175,8 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
 - `GET /leren/{challenge}` (`challenges.show`): beschrijvingspagina met afbeelding, moeilijkheid, kcal, XP
   en `description_extra`. Navbar-item "Leren" is daar actief.
 - Op home staat onder "Voltooien" de knop **Wat is dit?** naar de beschrijving van de huidige opdracht.
-- Animaties: kaarten schuiven in (`#screen-leren` in `app.css`) en een slide-overgang tussen lijst en
-  beschrijving (`resources/css/learn-page-transition.css`, cross-document view transitions). `learn.js`
-  laat die overgang alleen toe bij links met `data-learn-transition`; terug via "Alle challenges"
-  (`?transition=back`) zet `learn-page-transition-back` op `<html>` zodat de pagina van links inschuift.
+- Animaties: kaarten schuiven in (`#screen-leren` in `app.css`); tussen lijst en beschrijving zit de
+  slide-overgang die op de hele site wordt gebruikt (zie "Pagina-overgangen").
 - Unsplash-afbeeldingen worden in het juiste formaat geladen via `Challenge::imageUrl($width)`.
 
 ## Ranglijst en profiel (`HomeController`, `ProfileController`)
@@ -249,6 +247,32 @@ Voltooien gebeurt in één databasetransactie: completion-rij invoegen (een dubb
 | `login.js` | login ↔ registratie | – |
 | `account-page.js` | verwijderdialoog, wachtwoordcontrole | – |
 | `activities.js` | afbeelding kiezen (bestandsupload + voorbeeld) | – |
+| `page-transitions.js` | slide-overgang tussen pagina's (richting vooruit/terug) | sessionStorage `upmove:page-transition` |
 
-`app-settings.js` wordt in de `<head>` geladen (niet als module), zodat dark mode wordt toegepast
-vóórdat de pagina wordt getekend, net als vroeger.
+`app-settings.js` en `page-transitions.js` (allebei in `public/js/`) worden in de `<head>` geladen (niet als
+module), zodat ze werken vóórdat de pagina wordt getekend.
+
+## Pagina-overgangen
+
+Elke pagina van de site (niet het admin-dashboard) schuift in met een slide-overgang:
+`resources/css/page-transition.css` (cross-document view transitions, 480 ms) en `public/js/page-transitions.js`.
+Browsers zonder ondersteuning wisselen gewoon direct van pagina.
+
+- **Vooruit** (nieuwe pagina van rechts): een klik op een gewone link naar een andere pagina.
+- **Terug** (nieuwe pagina van links): links met `data-transition="back"` (alle terug-pijltjes),
+  `rel="prev"` (Vorige), een tab links van de huidige in de onderste navigatie, en de terugknop van de browser.
+- **Geen overgang**: formulieren (like, reactie, opslaan, challenge voltooien), herladen, links naar een
+  `#anker` op dezelfde pagina, tabwissels op home zonder nieuwe pagina, en links met `data-transition="none"`.
+- **Tabs op home** (Home, Ranglijst, Leren wisselen zonder nieuwe pagina): `footer-nav.js` gebruikt dezelfde
+  overgang via `document.startViewTransition()`; naar een tab rechts = vooruit, links = terug.
+- De **navigatiebalk** (`view-transition-name: upmove-footer`) schuift niet mee; hij vervaagt alleen naar
+  of van een pagina zonder balk.
+- Nieuwe terug-knop? Zet er `data-transition="back"` op.
+
+## Navigatiebalk (`components/footer-nav.blade.php`)
+
+Zwevende balk van glas (`.upmove-glass-nav` in `app.css`): blur, glanzende rand, alleen iconen (de naam staat
+in `aria-label` en als `sr-only`-tekst). Een glazen pil (`.upmove-glass-indicator`) staat achter het actieve
+icoon; de positie is de CSS-variabele `--active-index` (0 = Home … 4 = Instellingen). Bij een tabwissel op
+home schuift de pil direct mee; naar een andere pagina onthoudt `footer-nav.js` de oude positie even
+(sessionStorage `upmove:nav-index`) zodat de pil op de nieuwe pagina van de oude naar de nieuwe tab schuift.

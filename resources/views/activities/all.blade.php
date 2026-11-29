@@ -9,7 +9,8 @@
                 <a
                     href="{{ route('activities.index') }}"
                     class="settings-card absolute left-0 grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm transition hover:bg-[#f4f6f8] active:scale-95 focus-visible:outline-2 focus-visible:outline-orange"
-                    aria-label="Terug naar activiteiten">
+                    aria-label="Terug naar activiteiten"
+                    data-transition="back">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>

@@ -6,6 +6,65 @@
     const screens =
       document.querySelectorAll('.screen');
 
+    const footer =
+      document.querySelector('.upmove-footer');
+
+    // Alle items van de balk op volgorde (ook Instellingen, dat geen data-screen heeft).
+    const footerItems =
+      footer ? Array.from(footer.querySelectorAll('a.nav-item')) : [];
+
+    const indexStorageKey = 'upmove:nav-index';
+
+    const activeIndex = () =>
+      footerItems.findIndex((item) => item.getAttribute('aria-current') === 'page');
+
+    // Glazen "pil" achter het actieve icoon naar tab nummer `index` schuiven.
+    function moveIndicator(index) {
+      if (footer && index >= 0) {
+        footer.style.setProperty('--active-index', String(index));
+      }
+    }
+
+
+    /*
+     * Naar een andere pagina via de balk: daar schuift de pil vanaf de oude tab
+     * naar de nieuwe (we onthouden de oude positie even in sessionStorage).
+     */
+    footerItems.forEach((item) => {
+      item.addEventListener('click', () => {
+        try {
+          sessionStorage.setItem(indexStorageKey, String(activeIndex()));
+        } catch {
+          // Geen sessionStorage: dan staat de pil direct goed.
+        }
+      });
+    });
+
+    (() => {
+      let previous = null;
+
+      try {
+        previous = sessionStorage.getItem(indexStorageKey);
+        sessionStorage.removeItem(indexStorageKey);
+      } catch {
+        return;
+      }
+
+      const indicator = footer?.querySelector('.upmove-glass-indicator');
+      const target = footer?.style.getPropertyValue('--active-index');
+
+      if (!indicator || previous === null || previous === '-1' || previous === target) {
+        return;
+      }
+
+      // Eerst zonder animatie op de oude plek, daarna naar de nieuwe.
+      indicator.style.transition = 'none';
+      footer.style.setProperty('--active-index', previous);
+      indicator.getBoundingClientRect();
+      indicator.style.transition = '';
+      requestAnimationFrame(() => footer.style.setProperty('--active-index', target));
+    })();
+
 
     /*
      * Op Home kunnen we zonder reload tussen
@@ -67,6 +126,10 @@
 
       });
 
+      moveIndicator(
+        footerItems.findIndex((item) => item.dataset.screen === screenName)
+      );
+
 
       /*
        * URL veranderen naar bijvoorbeeld:
@@ -93,10 +156,46 @@
 
       }
 
-      // Bij wisselen van scherm altijd bovenaan beginnen.
-      window.scrollTo(0, 0);
+      // Bij wisselen van scherm altijd bovenaan beginnen (direct, niet vloeiend:
+      // dit gebeurt tijdens de slide-overgang).
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 
       return true;
+    }
+
+
+    /*
+     * Wisselen van tab op home met dezelfde slide-overgang als tussen pagina's
+     * (resources/css/page-transition.css): naar een tab rechts = vooruit, links = terug.
+     * Zonder ondersteuning (of met "minder beweging") gewoon direct wisselen.
+     */
+    function switchScreen(item, screenName) {
+
+      const from = activeIndex();
+      const to = footerItems.indexOf(item);
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (
+        typeof document.startViewTransition !== 'function'
+        || reduceMotion
+        || from === -1
+        || from === to
+      ) {
+        openScreen(screenName, true);
+        return;
+      }
+
+      const root = document.documentElement;
+      root.classList.toggle('page-transition-back', to < from);
+
+      const transition = document.startViewTransition(() => {
+        openScreen(screenName, true);
+      });
+
+      transition.finished.finally(() => {
+        root.classList.remove('page-transition-back');
+      });
+
     }
 
 
@@ -119,10 +218,14 @@
 
           event.preventDefault();
 
-          openScreen(
-            screenName,
-            true
-          );
+          // Geen nieuwe pagina: de onthouden positie van de pil is niet nodig.
+          try {
+            sessionStorage.removeItem(indexStorageKey);
+          } catch {
+            // Geen sessionStorage.
+          }
+
+          switchScreen(item, screenName);
 
         }
 

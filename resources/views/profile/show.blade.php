@@ -7,6 +7,7 @@
     <main class="mx-auto min-h-dvh w-full max-w-lg px-4 pb-10 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-6">
         <a
             href="{{ $returnToHome ? route('home', ['screen' => 'home']).'#community-title' : route('home', ['screen' => 'ranglijst']) }}"
+            data-transition="back"
             class="mb-6 inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-sm font-bold text-ink shadow-card transition hover:-translate-x-1 focus-visible:outline-2 focus-visible:outline-orange">
             <span aria-hidden="true">&larr;</span>
             {{ $returnToHome ? 'Terug naar activiteiten' : 'Terug naar ranglijst' }}

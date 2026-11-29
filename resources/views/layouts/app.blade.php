@@ -13,10 +13,8 @@
 @endphp
 <html lang="nl"
     @auth data-user-id="{{ auth()->id() }}" @endauth
-    {{-- learn-page-transition-back: terug van een challengebeschrijving schuift de pagina van links in --}}
     @class([
         'upmove-dark' => $layoutSettings['darkMode'] ?? false,
-        'learn-page-transition-back' => $learnTransitionBack ?? false,
     ])
     @if ($layoutSettings !== null)
         data-dark-mode="{{ $layoutSettings['darkMode'] ? 'true' : 'false' }}"
@@ -44,6 +42,9 @@
 
     <script src="{{ asset('js/app-settings.js') }}"></script>
 
+    {{-- Slide-overgang tussen pagina's; moet vóór het tekenen geladen zijn (zie het bestand). --}}
+    <script src="{{ asset('js/page-transitions.js') }}"></script>
+
 
     <!-- ========================================= -->
     <!-- ICONEN -->
@@ -65,7 +66,7 @@
     <!-- TAILWIND + PAGINASCRIPTS -->
     <!-- ========================================= -->
 
-    @vite(array_merge(['resources/css/app.css'], $scripts ?? []))
+    @vite(array_merge(['resources/css/app.css', 'resources/css/page-transition.css'], $scripts ?? []))
 </head>
 <body @isset($bodyClass) class="{{ $bodyClass }}" @endisset>
     @yield('body')

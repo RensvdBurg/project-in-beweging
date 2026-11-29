@@ -22,8 +22,9 @@ Lees eerst `docs/03-architectuur.md` (routes, schema, bedrijfsregels) en `docs/0
   geen admin-code in `app/` of `resources/` (alleen de modellen en `ChallengeService` worden gedeeld).
 - Geen hardgecodeerde URL's: gebruik `route()` en `asset()`; assets via `@vite`.
 - Nieuwe JS-entrypoints toevoegen aan `input` in `vite.config.js`.
-- Geen externe CDN's nodig maken voor kernfunctionaliteit: scripts, lettertypen en afbeeldingen blijven
-  lokaal gebundeld.
+- Geen externe CDN's nodig maken voor kernfunctionaliteit: scripts, lettertypen en iconen/afbeeldingen van
+  de site zelf blijven lokaal gebundeld. Uitzondering: de foto's van challenges zijn URL's naar Wikimedia
+  Commons (`Challenge::imageUrl()` kiest het formaat). Geen Unsplash gebruiken.
 - Er zijn (voorlopig) geen geautomatiseerde tests of CI. Controleer wijzigingen door de pagina's in de
   browser te openen, en draai na PHP-wijzigingen `vendor/bin/pint`.
 - Test nooit met echte gegevens: maak tijdelijke testaccounts/-data aan en ruim die daarna op.

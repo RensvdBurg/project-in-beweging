@@ -177,7 +177,7 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
 - Op home staat onder "Voltooien" de knop **Wat is dit?** naar de beschrijving van de huidige opdracht.
 - Animaties: kaarten schuiven in (`#screen-leren` in `app.css`); tussen lijst en beschrijving zit de
   slide-overgang die op de hele site wordt gebruikt (zie "Pagina-overgangen").
-- Unsplash-afbeeldingen worden in het juiste formaat geladen via `Challenge::imageUrl($width)`.
+- Foto's van challenges komen van Wikimedia Commons; `Challenge::imageUrl($width)` laadt ze in het juiste formaat (330, 500 of 960 px breed).
 
 ## Ranglijst en profiel (`HomeController`, `ProfileController`)
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Activity;
 use App\Models\User;
+use App\Services\FriendService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,9 +16,10 @@ class ProfileController extends Controller
 {
     public const PER_PAGE = 5;
 
-    public function show(Request $request, User $user): View|RedirectResponse
+    public function show(Request $request, User $user, FriendService $friends): View|RedirectResponse
     {
-        $from = $request->query('from') === 'home' ? 'home' : 'ranglijst';
+        // Waar kwam je vandaan? Bepaalt waar "terug" naartoe gaat.
+        $from = in_array($request->query('from'), ['home', 'vrienden'], true) ? $request->query('from') : 'ranglijst';
 
         $activities = Activity::query()
             ->whereBelongsTo($user)
@@ -41,6 +43,8 @@ class ProfileController extends Controller
             'activities' => $activities,
             'returnToHome' => $from === 'home',
             'from' => $from,
+            'friendStatus' => $friends->status($request->user(), $user),
+            'friendMessage' => session('friend_status', ''),
             'openComments' => (int) session('open_comments', 0),
             'commentError' => session('comment_error', ''),
         ]);

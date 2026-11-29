@@ -3,6 +3,7 @@
 use Admin\Http\Controllers\ActivityController;
 use Admin\Http\Controllers\ChallengeController;
 use Admin\Http\Controllers\DashboardController;
+use Admin\Http\Controllers\FriendshipController;
 use Admin\Http\Controllers\LogController;
 use Admin\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -23,5 +24,8 @@ Route::resource('challenges', ChallengeController::class)->except('show');
 
 Route::get('/activiteiten', [ActivityController::class, 'index'])->name('activities.index');
 Route::delete('/activiteiten/{activity}', [ActivityController::class, 'destroy'])->name('activities.destroy');
+
+Route::get('/vrienden', [FriendshipController::class, 'index'])->name('friendships.index');
+Route::delete('/vrienden/{friendship}', [FriendshipController::class, 'destroy'])->name('friendships.destroy');
 
 Route::get('/logs', [LogController::class, 'index'])->name('logs.index');

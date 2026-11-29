@@ -189,6 +189,24 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
 - Profiel `/profiel/{user}`: initialen, "Over mij", totaal XP, rang en de activiteiten van die gebruiker
   (`<x-community-card>`, 5 per pagina). De gebruikersnaam op een activiteitkaart linkt naar het profiel.
 - De ranglijst komt van de server en is voor iedereen gelijk.
+- Onder de ranglijst staat de **vriendenranglijst** (jij en je vrienden, zelfde volgorde) met een knop naar
+  de vriendenpagina en het aantal openstaande verzoeken.
+
+## Vrienden (`FriendController`, `FriendService`)
+
+- Tabel `friendships`: `user_id` stuurt een verzoek aan `friend_id`, `status` is `pending` of `accepted`
+  (`accepted_at`). Eén rij per paar; verwijderen van een account verwijdert ook de vriendschappen (cascade).
+- Alle regels staan in `App\Services\FriendService`: verzoek sturen (stuurde de ander jou al een verzoek,
+  dan zijn jullie meteen vrienden), accepteren, weigeren/annuleren/verwijderen (één actie: de rij weg),
+  `status()` (`none`, `sent`, `received`, `friends`, `self`), `friends()`, `incoming()`, `outgoing()`,
+  `leaderboard()` en `search()`.
+- Pagina `/vrienden` (`friends.index`, via de knop "Vrienden" bij de vriendenranglijst): zoeken op
+  gebruikersnaam of naam (min. 2 tekens), binnengekomen verzoeken, je vrienden en verstuurde verzoeken.
+  Een naam opent het profiel (`?from=vrienden`, terugknop gaat dan naar de vriendenpagina).
+- Routes: `POST /vrienden/{user}` (verzoek), `POST /vrienden/{user}/accepteren`, `DELETE /vrienden/{user}`.
+  Na de actie terug naar de vorige pagina met een melding (`friend_status`).
+- De knoppen per situatie staan in `<x-friend-action>` (op de vriendenpagina en op het profiel);
+  `resources/js/friends.js` vraagt bevestiging voordat je een vriend verwijdert.
 
 ## Bedrijfsregels (`ChallengeService`)
 

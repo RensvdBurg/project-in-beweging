@@ -30,6 +30,9 @@
                     <span class="mt-1.5 flex flex-wrap gap-1.5 text-[11px] font-bold">
                         <span class="rounded-full bg-teal-soft px-2 py-0.5 text-teal-text">{{ number_format($listedUser->xp, 0, ',', '.') }} XP</span>
                         <span class="rounded-full bg-[#f4f6f8] px-2 py-0.5 admin-muted">{{ $listedUser->activities_count }} {{ $listedUser->activities_count === 1 ? 'activiteit' : 'activiteiten' }}</span>
+                        @php $friendsCount = (int) $listedUser->friends_count; @endphp
+                        <a href="{{ route('admin.friendships.index', ['q' => $listedUser->username, 'status' => \App\Models\Friendship::ACCEPTED]) }}"
+                            class="rounded-full bg-orange-soft px-2 py-0.5 text-orange hover:underline">{{ $friendsCount }} {{ $friendsCount === 1 ? 'vriend' : 'vrienden' }}</a>
                         <span class="rounded-full bg-[#f4f6f8] px-2 py-0.5 admin-muted">lid sinds {{ $listedUser->created_at?->format('d-m-Y') }}</span>
                     </span>
                 </span>

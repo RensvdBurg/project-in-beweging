@@ -7,7 +7,7 @@ Beheeromgeving op `/admin` in dezelfde kleuren als de site. **Alle admin-code st
 admin/
   AdminServiceProvider.php    laadt alles hieronder (staat in bootstrap/providers.php)
   routes.php                  alle admin-routes (prefix /admin, namen admin.*)
-  Http/Controllers/           DashboardController, UserController, ChallengeController,
+  Http/Controllers/           DashboardController, UserController, ChallengeController, FriendshipController,
                               ActivityController, LogController
   Http/Requests/              UserRequest, ChallengeRequest (validatie)
   Http/Middleware/            EnsureUserIsAdmin (alias "admin")
@@ -63,6 +63,8 @@ de instellingenpagina.
 | DELETE | `/admin/challenges/{challenge}` | `admin.challenges.destroy` | `ChallengeService::delete()` |
 | GET | `/admin/activiteiten` | `admin.activities.index` | activiteiten van iedereen + zoeken |
 | DELETE | `/admin/activiteiten/{activity}` | `admin.activities.destroy` | verwijderen (met afbeelding, likes, reacties) |
+| GET | `/admin/vrienden` | `admin.friendships.index` | vriendschappen en verzoeken, filter op status (`?status=accepted` of `pending`) en zoeken (`?q=`), 20 per pagina |
+| DELETE | `/admin/vrienden/{friendship}` | `admin.friendships.destroy` | vriendschap of verzoek verwijderen (gelogd) |
 | GET | `/admin/logs` | `admin.logs.index` | logboek, filter op soort (`?action=`) en zoeken, 30 per pagina |
 
 ## Challenges

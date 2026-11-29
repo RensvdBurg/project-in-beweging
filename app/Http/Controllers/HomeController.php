@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Models\Challenge;
 use App\Models\User;
 use App\Services\ChallengeService;
+use App\Services\FriendService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -20,7 +21,7 @@ class HomeController extends Controller
     /** Aantal gebruikers op de ranglijst. */
     private const TOP = 10;
 
-    public function __invoke(Request $request, ChallengeService $challenges): View
+    public function __invoke(Request $request, ChallengeService $challenges, FriendService $friends): View
     {
         /** @var User $user */
         $user = $request->user();
@@ -43,6 +44,9 @@ class HomeController extends Controller
             // Ranglijst: top 10 en de eigen positie (die kan buiten de top 10 vallen).
             'rankings' => User::query()->leaderboard()->limit(self::TOP)->get(),
             'currentUserRank' => $user->leaderboardRank(),
+            // Vriendenranglijst: jij en je vrienden, onder de ranglijst van de hele app.
+            'friendRankings' => $friends->leaderboard($user),
+            'friendRequestCount' => $friends->incomingCount($user),
             // Leren: alle challenges op volgorde van ID.
             'challenges' => Challenge::query()->orderBy('id')->get(),
             'screen' => $request->query('screen', 'home'),

@@ -2,6 +2,10 @@
   // Instellingen- en accountpagina activeren het item "Instellingen".
   $isSettingsPage = request()->routeIs('settings', 'account');
 
+  // Openstaande vriendschapsverzoeken: rood bolletje op het bekericoon (Ranglijst).
+  $friendRequestBadge = auth()->check() ? app(\App\Services\FriendService::class)->incomingCount(auth()->user()) : 0;
+  $friendRequestLabel = $friendRequestBadge === 1 ? '1 vriendschapsverzoek' : $friendRequestBadge.' vriendschapsverzoeken';
+
   $allowedScreens = ['home', 'ranglijst', 'leren', 'stats'];
 
   // Op een challengebeschrijving is "Leren" actief, op de statistiekenpagina "Statistieken".
@@ -10,6 +14,8 @@
   $currentScreen = match (true) {
     // Via "Wat is dit?" op home blijft Home actief.
     request()->routeIs('challenges.show') => request()->query('from') === 'home' ? 'home' : 'leren',
+    // De vriendenpagina hoort bij de ranglijst.
+    request()->routeIs('friends.*') => 'ranglijst',
     $isStatisticsPage => 'stats',
     default => request()->query('screen', 'home'),
   };
@@ -67,17 +73,22 @@
       href="{{ route('home', ['screen' => 'ranglijst']) }}"
       class="{{ $footerItemClass(! $isSettingsPage && $currentScreen === 'ranglijst') }}"
       data-screen="ranglijst"
-      aria-label="Ranglijst"
+      aria-label="{{ $friendRequestBadge > 0 ? 'Ranglijst, '.$friendRequestLabel : 'Ranglijst' }}"
       @if (! $isSettingsPage && $currentScreen === 'ranglijst') aria-current="page" @endif>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v4m-4 3h8m-6-3h4v3"
-          stroke="currentColor"
-          stroke-width="1.9"
-          stroke-linecap="round"
-          stroke-linejoin="round" />
-      </svg>
-      <span class="sr-only">Ranglijst</span>
+      <span class="relative">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v4m-4 3h8m-6-3h4v3"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+        @if ($friendRequestBadge > 0)
+          <span class="upmove-nav-badge" aria-hidden="true">{{ $friendRequestBadge > 9 ? '9+' : $friendRequestBadge }}</span>
+        @endif
+      </span>
+      <span class="sr-only">{{ $friendRequestBadge > 0 ? 'Ranglijst, '.$friendRequestLabel : 'Ranglijst' }}</span>
     </a>
 
     <!-- LEREN -->

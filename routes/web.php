@@ -5,6 +5,7 @@ use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\CommunityController;
+use App\Http\Controllers\FriendController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
@@ -44,6 +45,11 @@ Route::middleware('auth')->group(function () {
     Route::view('/statistieken', 'statistics.index')->name('statistics');
 
     Route::get('/profiel/{user}', [ProfileController::class, 'show'])->whereNumber('user')->name('profile.show');
+
+    Route::get('/vrienden', [FriendController::class, 'index'])->name('friends.index');
+    Route::post('/vrienden/{user}', [FriendController::class, 'store'])->whereNumber('user')->name('friends.store');
+    Route::post('/vrienden/{user}/accepteren', [FriendController::class, 'accept'])->whereNumber('user')->name('friends.accept');
+    Route::delete('/vrienden/{user}', [FriendController::class, 'destroy'])->whereNumber('user')->name('friends.destroy');
 
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');

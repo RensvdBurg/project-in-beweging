@@ -4,6 +4,7 @@ namespace Admin\Http\Controllers;
 
 use Admin\Http\Requests\UserRequest;
 use App\Models\AuditLog;
+use App\Models\Friendship;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,6 +30,12 @@ class UserController
                     ->orWhereRaw('LOWER(full_name) LIKE ?', [$like]));
             })
             ->withCount('activities')
+            // Aantal vrienden (geaccepteerde vriendschappen in beide richtingen).
+            ->addSelect(['friends_count' => Friendship::query()
+                ->selectRaw('COUNT(*)')
+                ->where('status', Friendship::ACCEPTED)
+                ->where(fn ($query) => $query->whereColumn('user_id', 'users.id')->orWhereColumn('friend_id', 'users.id')),
+            ])
             ->latest()
             ->latest('id')
             ->paginate(self::PER_PAGE)

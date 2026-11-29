@@ -152,6 +152,29 @@ html.upmove-dark body {
   }
 }
 
+/* Rood bolletje met het aantal openstaande vriendschapsverzoeken (bekericoon in de navigatie). */
+.upmove-nav-badge {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.55rem;
+  display: grid;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  place-items: center;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: #ff3b30;
+  box-shadow: 0 0 0 2px #ffffff;
+  color: #ffffff;
+  font-size: 0.625rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+html.upmove-dark .upmove-nav-badge {
+  box-shadow: 0 0 0 2px #232a35;
+}
+
 html.upmove-dark .upmove-glass-nav {
   border-color: rgb(255 255 255 / 10%);
   background: linear-gradient(180deg, rgb(42 49 60 / 70%), rgb(28 33 42 / 58%));

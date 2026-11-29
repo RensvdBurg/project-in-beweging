@@ -115,4 +115,70 @@
       </section>
     @endif
   @endif
+
+  {{-- Vriendenranglijst: jij en je vrienden (App\Services\FriendService::leaderboard). --}}
+  <section class="mt-6 rounded-[22px] bg-surface p-4 shadow-card sm:p-5" aria-labelledby="friends-ranking-title">
+    <div class="mb-4 flex items-center justify-between gap-3">
+      <h2 id="friends-ranking-title" class="scroll-mt-4 text-lg font-extrabold tracking-tight">Vriendenranglijst</h2>
+      <a
+        href="{{ route('friends.index') }}"
+        class="relative inline-flex shrink-0 items-center gap-1.5 rounded-full bg-orange-soft px-3 py-1.5 text-xs font-bold text-orange transition hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M16 20c-.4-2.6-2.6-4.5-6-4.5S4.4 17.4 4 20m6-7.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm6.5-6.8a3 3 0 0 1 0 5.6M20 19.5c-.2-1.7-1.1-3-2.6-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Vrienden
+        @if ($friendRequestCount > 0)
+          <span class="grid h-5 min-w-5 place-items-center rounded-full bg-orange px-1 text-[10px] font-extrabold text-white" aria-label="{{ $friendRequestCount }} nieuwe {{ $friendRequestCount === 1 ? 'verzoek' : 'verzoeken' }}">
+            {{ $friendRequestCount }}
+          </span>
+        @endif
+      </a>
+    </div>
+
+    @if ($friendRankings->count() <= 1)
+      <p class="text-sm text-muted">
+        Voeg vrienden toe om te zien wie van jullie de meeste XP heeft.
+      </p>
+      <a
+        href="{{ route('friends.index') }}"
+        class="mt-3 inline-flex items-center justify-center rounded-xl bg-orange px-4 py-2.5 text-sm font-bold text-white transition hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange">
+        Vrienden toevoegen
+      </a>
+    @else
+      <ol class="space-y-2">
+        @foreach ($friendRankings as $index => $rankedFriend)
+          @php
+            $isCurrentUser = $rankedFriend->id === $user->id;
+          @endphp
+          <li>
+            <a
+              href="{{ route('profile.show', $rankedFriend) }}"
+              class="leaderboard-user-link flex items-center gap-3 rounded-2xl px-3 py-3 {{ $isCurrentUser ? 'bg-orange-soft' : 'bg-app-bg/60' }}"
+              aria-label="Bekijk het profiel van {{ $rankedFriend->full_name }}">
+              <span class="leaderboard-rank" role="img" aria-label="Positie {{ $index + 1 }}">
+                {{ $index + 1 }}
+              </span>
+              <span class="leaderboard-avatar" aria-hidden="true">
+                {{ $rankedFriend->initials() }}
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm font-bold">
+                  {{ $rankedFriend->full_name }}
+                  @if ($isCurrentUser)
+                    <span class="text-orange">(jij)</span>
+                  @endif
+                </span>
+                <span class="block truncate text-xs text-muted">
+                  {{ '@'.$rankedFriend->username }}
+                </span>
+              </span>
+              <span class="leaderboard-xp shrink-0">
+                {{ (int) $rankedFriend->xp }} XP
+              </span>
+            </a>
+          </li>
+        @endforeach
+      </ol>
+    @endif
+  </section>
 </main>

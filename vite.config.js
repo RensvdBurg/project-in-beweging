@@ -16,6 +16,7 @@ export default defineConfig({
                 'resources/js/activities.js',
                 'resources/js/community.js',
                 'resources/js/learn.js',
+                'resources/js/friends.js',
                 'resources/css/page-transition.css',
                 // Admin-dashboard (alles in de map admin/)
                 'admin/resources/css/admin.css',

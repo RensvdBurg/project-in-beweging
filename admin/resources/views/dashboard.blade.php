@@ -6,6 +6,7 @@
         'admin.users.index' => ['tone' => 'bg-orange-soft text-orange', 'icon' => 'M16 20c-.4-2.6-2.6-4.5-6-4.5S4.4 17.4 4 20m6-7.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm6.5-6.8a3 3 0 0 1 0 5.6M20 19.5c-.2-1.7-1.1-3-2.6-3.8'],
         'admin.challenges.index' => ['tone' => 'bg-teal-soft text-teal-text', 'icon' => 'M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v4m-4 3h8m-6-3h4v3'],
         'admin.activities.index' => ['tone' => 'bg-orange-soft text-orange', 'icon' => 'M4 16l4.5-4.5a2 2 0 0 1 2.8 0L16 16m-2-2 1.5-1.5a2 2 0 0 1 2.8 0L20 14M6 20h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z'],
+        'admin.friendships.index' => ['tone' => 'bg-teal-soft text-teal-text', 'icon' => 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z'],
     ];
 @endphp
 
@@ -16,7 +17,7 @@
 @section('content')
     {{-- Totalen; elke kaart linkt naar het bijbehorende overzicht. --}}
     <section class="mb-8" aria-label="Totalen">
-        <ul class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
             @foreach ($stats as $stat)
                 @php $style = $statStyle[$stat['route']] ?? $statStyle['admin.users.index']; @endphp
                 <li>

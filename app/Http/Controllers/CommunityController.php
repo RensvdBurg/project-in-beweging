@@ -122,7 +122,7 @@ class CommunityController extends Controller
                 'activity' => $activity,
                 'openComments' => $openComments ? $activity->id : 0,
                 'commentError' => $commentError,
-                'profileFrom' => $request->input('profile_from') === 'ranglijst' ? 'ranglijst' : 'home',
+                'profileFrom' => in_array($request->input('profile_from'), ['ranglijst', 'vrienden'], true) ? $request->input('profile_from') : 'home',
             ],
         );
 

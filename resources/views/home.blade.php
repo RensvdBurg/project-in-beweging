@@ -1,4 +1,4 @@
-@extends('layouts.app', ['scripts' => ['resources/js/home.js', 'resources/js/community.js', 'resources/js/learn.js', 'resources/js/footer-nav.js']])
+@extends('layouts.app', ['scripts' => ['resources/js/home.js', 'resources/js/community.js', 'resources/js/learn.js', 'resources/js/footer-nav.js', 'resources/js/leaderboard.js']])
 
 @section('title', 'Home | UpMove')
 

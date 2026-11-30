@@ -47,9 +47,10 @@ class HomeController extends Controller
             // Ranglijst: top 10 en de eigen positie (die kan buiten de top 10 vallen).
             'rankings' => User::query()->leaderboard()->limit(self::TOP)->get(),
             'currentUserRank' => $user->leaderboardRank(),
-            // Vriendenranglijst: jij en je vrienden, onder de ranglijst van de hele app.
+            // De categorie Ranglijst is standaard algemeen; de vriendenlijst bevat jou en al je vrienden.
             'friendRankings' => $friends->leaderboard($user),
             'friendRequestCount' => $friends->incomingCount($user),
+            'rankingCategory' => $request->query('category') === 'vrienden' ? 'vrienden' : 'algemeen',
             // Leren: alle challenges op volgorde van ID.
             'challenges' => Challenge::query()->orderBy('id')->get(),
             'screen' => $request->query('screen', 'home'),

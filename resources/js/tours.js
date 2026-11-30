@@ -74,8 +74,8 @@ export const tours = {
     },
     {
       target: 'ranglijst-vrienden',
-      title: 'Vriendenranglijst',
-      description: 'Vergelijk je XP met die van je vrienden. Via de knop "Vrienden" voeg je mensen toe.',
+      title: 'Ranglijst van vrienden',
+      description: 'Kies Vrienden om alleen jou en je vrienden te zien. Via de vriendenpagina kun je mensen toevoegen.',
     },
   ],
 

@@ -188,11 +188,13 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
 - Volgorde: `User::leaderboard()` — meeste XP, dan gebruikersnaam (hoofdletterongevoelig via `LOWER()`),
   dan ID.
   `User::leaderboardRank()` telt met dezelfde regels.
+- De ranglijst heeft de categorieën **Algemeen** (standaard, `?category=algemeen`) en **Vrienden**
+  (`?category=vrienden`). De algemene ranglijst toont de top 10 en je positie als je daarbuiten valt;
+  de vriendenranglijst toont jou en al je vrienden. `resources/js/leaderboard.js` wisselt de categorie
+  zonder paginaherlading en swipet alleen de ranglijstinhoud; de selectiepil schuift mee.
 - Profiel `/profiel/{user}`: initialen, "Over mij", totaal XP, rang en de activiteiten van die gebruiker
   (`<x-community-card>`, 5 per pagina). De gebruikersnaam op een activiteitkaart linkt naar het profiel.
-- De ranglijst komt van de server en is voor iedereen gelijk.
-- Onder de ranglijst staat de **vriendenranglijst** (jij en je vrienden, zelfde volgorde) met een knop naar
-  de vriendenpagina en het aantal openstaande verzoeken.
+- De algemene ranglijst komt van de server en is voor iedereen gelijk.
 
 ## Vrienden (`FriendController`, `FriendService`)
 
@@ -275,6 +277,7 @@ Een nieuwe gebruiker krijgt op elke pagina één keer een rondleiding (niet op h
 | `app-settings.js` | dark mode toepassen, `window.UpMoveSettings` | `upmove:dark-mode`, `upmove:work-hours` (reserve; server gaat voor) |
 | `settings-page.js` | instellingenpagina, opslaan via `settings.update` | `upmove:settings:{userId}` (reserve) |
 | `home.js` | melding wegklikken + aftelklok | `project-in-beweging:alert-dismissed-at:{userId}` |
+| `leaderboard.js` | categorieën wisselen met een swipe-overgang | – |
 | `community.js` | reactiepaneel open/dicht | – |
 | `footer-nav.js` | schermwissel zonder herladen | – |
 | `login.js` | login ↔ registratie | – |

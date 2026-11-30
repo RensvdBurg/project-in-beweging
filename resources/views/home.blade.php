@@ -31,7 +31,7 @@
           Profiel
         </a>
         <a href="{{ route('activities.index') }}" data-tour="home-activiteiten"
-          class="home-action rounded-full px-3 py-2 text-xs font-bold text-white hover:bg-[#e02e06] bg-[#ff6b4a] cursor-pointer">Activiteiten</a>
+          class="home-action rounded-full bg-orange-soft px-3 py-2 text-xs font-bold text-orange transition hover:bg-orange-soft/80 active:scale-95">Activiteiten</a>
       </div>
     </header>
 

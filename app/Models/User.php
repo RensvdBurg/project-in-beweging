@@ -12,9 +12,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property array<string, mixed>|null $settings Opgeslagen instellingen (JSON, via de 'array'-cast).
+ * @property list<string>|null $seen_tours Rondleidingen die al zijn gezien (zie App\Support\Tours).
+ * @property bool $is_admin Mag het admin-dashboard openen (niet mass-assignable).
+ * @property Carbon|null $birth_date Geboortedatum (via de 'date'-cast).
  */
 #[Fillable(['email', 'username', 'password', 'full_name', 'birth_date'])]
 #[Hidden(['password', 'remember_token'])]
@@ -33,7 +38,20 @@ class User extends Authenticatable
             'xp' => 'integer',
             'password' => 'hashed',
             'settings' => 'array',
+            'seen_tours' => 'array',
+            'is_admin' => 'boolean',
         ];
+    }
+
+    /**
+     * Verwijdert het account met alle gegevens. De rijen (activiteiten, reacties, likes,
+     * voltooiingen) verdwijnen via cascade; de afbeeldingen ruimen we hier zelf op.
+     */
+    public function deleteAccount(): void
+    {
+        $this->delete();
+
+        Storage::disk(Activity::IMAGE_DISK)->deleteDirectory("activities/{$this->id}");
     }
 
     /**
@@ -65,8 +83,9 @@ class User extends Authenticatable
     /**
      * Ranglijstvolgorde: meeste XP eerst; bij gelijke XP op gebruikersnaam en daarna ID.
      *
-     * LOWER() omdat SQLite standaard hoofdlettergevoelig sorteert, terwijl de oude
-     * MySQL-database (utf8mb4_unicode_ci) dat niet deed. Gebruikersnamen zijn ASCII.
+     * LOWER(): hoofdletters tellen niet mee, ongeacht de collatie van de database
+     * (MySQL met utf8mb4_unicode_ci doet dat al; zo blijft het ook elders gelijk).
+     * Gebruikersnamen zijn ASCII.
      *
      * @param  Builder<User>  $query
      */

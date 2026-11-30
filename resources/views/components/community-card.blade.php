@@ -23,7 +23,7 @@
 
   <div class="p-4">
     {{-- Like- en reactieknop --}}
-    <div class="-ml-2 mb-2 flex items-center gap-1">
+    <div class="-ml-2 mb-2 flex items-center gap-1" data-tour="kaart-acties">
       <form method="post" action="{{ route('activities.like', $activity) }}">
         @csrf
         <button type="submit"
@@ -53,7 +53,8 @@
     <a
       href="{{ route('profile.show', ['user' => $activity->user, 'from' => $profileFrom]) }}"
       class="inline-block text-[13px] font-extrabold tracking-tight text-orange underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
-      aria-label="Bekijk het profiel van {{ $activity->user->username }}">{{ $activity->user->username }}</a>
+      aria-label="Bekijk het profiel van {{ $activity->user->username }}"
+      data-tour="kaart-naam">{{ $activity->user->username }}</a>
     <h3 class="mt-1 text-[15px] font-extrabold tracking-tight">{{ $activity->title }}</h3>
     <p class="settings-description mt-1 whitespace-pre-line text-[13px] leading-relaxed text-[#5c616a]">{{ $activity->description }}</p>
     <time datetime="{{ $activity->created_at->toIso8601String() }}" class="settings-description mt-2 block text-[11px] font-semibold text-[#656c77]">

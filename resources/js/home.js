@@ -140,3 +140,51 @@
     hideUntil(now + duration, true);
   });
 })();
+
+/*
+ * Mededelingen van beheerders (bovenaan Home): wegklikken onthouden in deze browser.
+ * De sleutel bevat ook het moment van bewerken, dus een aangepaste mededeling komt terug.
+ */
+(() => {
+  const storageKey = 'upmove:dismissed-announcements';
+  const cards = document.querySelectorAll('[data-announcement]');
+
+  if (cards.length === 0) {
+    return;
+  }
+
+  const read = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+      return Array.isArray(value) ? value : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const write = (keys) => {
+    try {
+      // Alleen de laatste 50 bewaren.
+      localStorage.setItem(storageKey, JSON.stringify(keys.slice(-50)));
+    } catch {
+      // Geen localStorage (privévenster): dan alleen voor nu verbergen.
+    }
+  };
+
+  const dismissed = read();
+
+  cards.forEach((card) => {
+    const key = card.dataset.announcement;
+
+    if (dismissed.includes(key)) {
+      card.remove();
+      return;
+    }
+
+    card.querySelector('[data-dismiss-announcement]')?.addEventListener('click', () => {
+      write([...read().filter((item) => item !== key), key]);
+      card.classList.add('alert-card--dismissing');
+      window.setTimeout(() => card.remove(), 260);
+    });
+  });
+})();

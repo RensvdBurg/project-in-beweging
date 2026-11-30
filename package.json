@@ -7,19 +7,17 @@
         "dev": "vite"
     },
     "devDependencies": {
-        "@tailwindcss/vite": "4.3.3",
+        "@tailwindcss/vite": "4.3.5",
         "concurrently": "^10.0.3",
         "laravel-vite-plugin": "^3.1",
-        "tailwindcss": "4.3.3",
+        "tailwindcss": "4.3.5",
         "vite": "^8.0.0"
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
-        "axios": "^1.21.1"
-    },
-    "imports": {
-        "#nativephp": "./vendor/nativephp/mobile/resources/dist/native.js"
+        "axios": "^1.21.1",
+        "driver.js": "^1.14.0"
     }
 }

@@ -17,7 +17,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => env('DB_CONNECTION', 'mysql'),
 
     /*
     |--------------------------------------------------------------------------
@@ -31,21 +31,6 @@ return [
     */
 
     'connections' => [
-
-        'sqlite' => [
-            'driver' => 'sqlite',
-            'url' => env('DB_URL'),
-            'database' => env('DB_DATABASE', database_path('database.sqlite')),
-            'prefix' => '',
-            'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            // Max. 5 seconden wachten als de database op slot zit (bijv. door DB Browser
-            // met onopgeslagen wijzigingen); daarna een duidelijke "database is locked"-fout
-            // in plaats van een time-out van 30 seconden.
-            'busy_timeout' => (int) env('DB_BUSY_TIMEOUT', 5000),
-            'journal_mode' => null,
-            'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
-        ],
 
         // Oude MySQL-database (XAMPP), alleen gebruikt door `php artisan upmove:import-mysql`.
         'bewegingsapp' => [

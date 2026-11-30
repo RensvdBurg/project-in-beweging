@@ -14,7 +14,7 @@
             </header>
 
             {{-- Tracker-hooks voor statistieken, grafiek en badges. --}}
-            <section class="flex gap-3 py-3" aria-label="Samenvatting">
+            <section class="flex gap-3 py-3" aria-label="Samenvatting" data-tour="statistieken-samenvatting">
                 <div class="settings-card min-w-0 flex-1 rounded-2xl bg-surface p-4 shadow-card">
                     <p class="text-xs text-muted">Dagelijks gemiddelde</p>
                     <p class="mt-1 text-xl font-bold"><output data-stat="daily-average-minutes">—</output> min</p>
@@ -30,7 +30,7 @@
             </section>
 
             <section class="py-3" aria-labelledby="weekly-statistics-title">
-                <div class="settings-card rounded-2xl bg-surface p-5 shadow-card">
+                <div class="settings-card rounded-2xl bg-surface p-5 shadow-card" data-tour="statistieken-week">
                     <h2 id="weekly-statistics-title" class="text-base font-bold">Wekelijkse bewegingsminuten</h2>
                     <div class="mt-3 rounded-xl bg-app-bg p-4" data-chart="weekly-minutes">
                         <p class="text-sm text-muted" role="status">
@@ -41,7 +41,7 @@
             </section>
 
             <section class="py-3" aria-labelledby="earned-badges-title">
-                <h2 id="earned-badges-title" class="text-base font-bold">Behaalde badges</h2>
+                <h2 id="earned-badges-title" class="text-base font-bold" data-tour="statistieken-badges">Behaalde badges</h2>
 
                 <div class="mt-3 space-y-3" data-badge-list="earned">
                     <p class="rounded-xl bg-app-bg p-4 text-sm text-muted" role="status">

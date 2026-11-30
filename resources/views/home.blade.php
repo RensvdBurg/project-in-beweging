@@ -31,7 +31,12 @@
           Profiel
         </a>
         <a href="{{ route('activities.index') }}" data-tour="home-activiteiten"
-          class="home-action rounded-full bg-orange-soft px-3 py-2 text-xs font-bold text-orange transition hover:bg-orange-soft/80 active:scale-95">Activiteiten</a>
+          class="home-action inline-flex items-center gap-1.5 rounded-full bg-orange-soft px-3 py-2 text-xs font-bold text-orange transition hover:bg-orange-soft/80 active:scale-95">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Activiteiten
+        </a>
       </div>
     </header>
 

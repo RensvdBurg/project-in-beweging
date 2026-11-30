@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
+// Het admin-dashboard (map admin/) laadt zijn eigen routes via Admin\AdminServiceProvider.
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
@@ -18,13 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('home'));
 
         // Wachtwoordvelden nooit trimmen (spaties tellen mee in een wachtwoord).
-        $middleware->trimStrings(except: ['confirmPassword', 'new_password', 'confirm_password']);
+        $middleware->trimStrings(except: ['password', 'confirmPassword', 'current_password', 'new_password', 'confirm_password']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
-
         // Verlopen CSRF-token: geen kale 419-pagina, maar terug met een duidelijke melding
         // (zelfde meldingen als in de vanilla PHP-versie). Laravel zet de
         // TokenMismatchException vóór deze callback om naar een HttpException (419).

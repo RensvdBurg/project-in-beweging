@@ -1,5 +1,9 @@
 # 03 · Architectuur van de Laravel-versie
 
+> Alle gegevens staan in **MySQL** (lokaal: XAMPP, database `upmove`). De controllers hieronder lezen en
+> schrijven die rechtstreeks met Eloquent; de challenge-regels staan in `ChallengeService`. Er is (voorlopig)
+> geen API en geen mobiele app.
+
 ## Overzicht
 
 ```
@@ -31,7 +35,6 @@ resources/
     settings/index.blade.php
     settings/account.blade.php
 routes/web.php
-tests/Feature/                AuthTest, ChallengeTest, AccountTest, ActivityTest
 ```
 
 ## Routes
@@ -52,6 +55,7 @@ tests/Feature/                AuthTest, ChallengeTest, AccountTest, ActivityTest
 | GET | `/activiteiten/{activity}/afbeelding` | `activities.image` | signed | `ActivityController@image` (zonder sessie; alleen in de app gebruikt) |
 | GET | `/profiel/{user}` | `profile.show` | auth | `ProfileController@show` (`?from=home\|ranglijst`, `?activity_page=n`) |
 | GET | `/statistieken` | `statistics` | auth | view `statistics.index` (nog zonder gegevens, zoals in de vanilla-versie) |
+| POST | `/rondleidingen` | `tours.seen` | auth | `TourController@store` (rondleiding gezien) |
 | GET | `/settings` | `settings` | auth | `SettingsController@index` |
 | GET | `/settings/account` | `account` | auth | `AccountController@show` |
 | PUT | `/settings/account/profile` | `account.profile` | auth | `AccountController@updateProfile` |
@@ -74,6 +78,8 @@ Een gast die `/` opent, gaat naar `/login`; een ingelogde gebruiker die `/login`
 | about_me | string(500), standaard `''` | uit de oude MySQL-database |
 | birth_date | date | |
 | xp | unsigned integer, standaard 0 | totaal verdiende XP |
+| is_admin | boolean, standaard false | mag het admin-dashboard openen (zie `docs/07-admin-dashboard.md`) |
+| seen_tours | json, nullable | rondleidingen die al zijn gezien (zie "Rondleiding") |
 | remember_token, timestamps | | Laravel-standaard |
 
 ### `challenges`
@@ -81,11 +87,10 @@ Een gast die `/` opent, gaat naar `/login`; een ingelogde gebruiker die `/login`
 |---|---|
 | id | integer PK |
 | title | string |
-| description | text, nullable |
-| description_extra | text, nullable (uitgebreide uitleg; id 52–101 komen uit `bewegingsapp`) |
+| description_extra | text, nullable (uitleg op de beschrijvingspagina; id 52–101 komen uit `bewegingsapp`). De oude kolom `description` is verwijderd (migratie `2026_11_27_090000`). |
 | img | string (URL of pad onder `public/`) |
 | kcal_burned | unsigned integer |
-| difficulty | string (bv. "Makkelijk", "Gemiddeld", "Moeilijk") |
+| difficulty | string: "Beginner", "Gevorderd" of "Expert" (`Challenge::DIFFICULTIES`; in het admin-dashboard een keuzelijst) |
 | xp_reward | unsigned integer |
 
 ### `challenge_completions`
@@ -112,6 +117,11 @@ Een gast die `/` opent, gaat naar `/login`; een ingelogde gebruiker die `/login`
 Reacties (`activity_id`, `user_id`, `body` max. 1000, timestamps) en likes (PK `activity_id` + `user_id`,
 timestamps), beide met cascade delete. Overgenomen uit de oude MySQL-database; er is nog geen UI voor.
 
+### `audit_logs`
+Logboek voor het admin-dashboard: `user_id` (FK → users, wordt `null` als het account verdwijnt), `action`
+(zie `AuditLog::ACTIONS`), `description`, `ip_address`, `created_at`. Schrijven via `AuditLog::record()`.
+Zie `docs/07-admin-dashboard.md`.
+
 ### Import uit de oude MySQL-database
 `php -d extension=pdo_mysql artisan upmove:import-mysql [--images=map]` kopieert gebruikers, voltooiingen,
 posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (verbinding `bewegingsapp` in
@@ -124,9 +134,9 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
 - Het overzicht onder het formulier toont de **laatste 5**. Bij **meer dan 5** verschijnt de link naar
   `/activiteiten/overzicht`: alle activiteiten met afbeelding en volledige beschrijving, **5 per pagina**.
 - Afbeeldingen staan in `storage/app/public/activities/{user_id}` (schijf `public`). `Activity::imageUrl()`
-  geeft in de browser (met `storage:link`) direct `/storage/...` terug, zonder PHP-request. In de NativePHP-app
-  (die geen bestanden buiten `public/` serveert) is het een ondertekende URL naar `activities.image`; die route
-  draait zonder `web`-middleware (geen sessie/cookies), zodat elke afbeelding zo licht mogelijk is.
+  geeft met `php artisan storage:link` direct `/storage/...` terug, zonder PHP-request. Zonder die link is het
+  een ondertekende URL naar `activities.image`; die route draait zonder `web`-middleware (geen sessie/cookies),
+  zodat elke afbeelding zo licht mogelijk is.
 
 ## Samen in beweging (`CommunityController`)
 
@@ -144,20 +154,16 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
   De controller geeft dan `{html, error}` terug: de bijgewerkte `<x-community-card>` (422 bij een lege
   reactie), en het script vervangt de kaart op zijn plek. Mislukt de fetch, dan wordt het formulier
   gewoon verstuurd (met herladen).
-- **Let op:** in de NativePHP-app heeft elk toestel een eigen SQLite-database. Zonder centrale server
-  ziet een gebruiker op de telefoon dus alleen activiteiten die op dat toestel zijn aangemaakt.
-- **Afbeelding kiezen**: in de browser een gewone bestandsupload; in de NativePHP-app de native
-  galerijkiezer (`nativephp/mobile-camera`). Die geeft een pad op het toestel terug (`native_image_path`).
-  Dat pad wordt alleen geaccepteerd in de app, alleen uit de map `Gallery/` van de plugin met de naam
-  `gallery_selected_*`, en alleen als het een echte afbeelding is. Daarna wordt de tijdelijke kopie verwijderd.
+- Activiteiten staan in de database: iedereen ziet dezelfde feed.
+- **Afbeelding kiezen**: een gewone bestandsupload met voorbeeldweergave (`activities.js`).
 - Bij het verwijderen van een account worden ook de afbeeldingen verwijderd.
 
 ## Aanmelden en registreren (`AuthController`)
 
 - Eén pagina (`resources/views/auth/login.blade.php`) met twee panelen; `resources/js/login.js` wisselt
   zonder herladen en regelt de knop "Wachtwoord tonen". Meldingen via `auth/partials/message.blade.php`.
-- Inloggen met e-mailadres of gebruikersnaam, **zonder op hoofdletters te letten** (`LOWER()`; SQLite
-  vergelijkt standaard hoofdlettergevoelig). Registreren weigert ook "Sanne" als "sanne" al bestaat.
+- Inloggen met e-mailadres of gebruikersnaam, **zonder op hoofdletters te letten** (`LOWER()`, werkt
+  ongeacht de collatie van de database). Registreren weigert ook "Sanne" als "sanne" al bestaat.
 - Inlogbeveiliging (zoals vroeger `login_rate_limits`): max. 5 mislukte pogingen per account en 30 per
   IP-adres per 15 minuten, via Laravels `RateLimiter` (cache-driver `database`). Een geslaagde login zet
   de teller van dat account terug.
@@ -169,25 +175,42 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
 - Scherm `#screen-leren` op home (`resources/views/challenges/screen.blade.php`, `?screen=leren`): alle
   challenges op ID met zoekveld (`resources/js/learn.js`, zoekt in titel, beschrijving en moeilijkheid).
 - `GET /leren/{challenge}` (`challenges.show`): beschrijvingspagina met afbeelding, moeilijkheid, kcal, XP
-  en `description_extra` (of `description` als die leeg is). Navbar-item "Leren" is daar actief.
+  en `description_extra`. Navbar-item "Leren" is daar actief.
 - Op home staat onder "Voltooien" de knop **Wat is dit?** naar de beschrijving van de huidige opdracht.
-- Animaties: kaarten schuiven in (`#screen-leren` in `app.css`) en een slide-overgang tussen lijst en
-  beschrijving (`resources/css/learn-page-transition.css`, cross-document view transitions). `learn.js`
-  laat die overgang alleen toe bij links met `data-learn-transition`; terug via "Alle challenges"
-  (`?transition=back`) zet `learn-page-transition-back` op `<html>` zodat de pagina van links inschuift.
-- Unsplash-afbeeldingen worden in het juiste formaat geladen via `Challenge::imageUrl($width)`.
+- Animaties: kaarten schuiven in (`#screen-leren` in `app.css`); tussen lijst en beschrijving zit de
+  slide-overgang die op de hele site wordt gebruikt (zie "Pagina-overgangen").
+- Foto's van challenges komen van Wikimedia Commons; `Challenge::imageUrl($width)` laadt ze in het juiste formaat (330, 500 of 960 px breed).
 
 ## Ranglijst en profiel (`HomeController`, `ProfileController`)
 
 - Scherm `#screen-ranglijst` op home (`resources/views/leaderboard/screen.blade.php`), geopend via de
   navbar of `?screen=ranglijst`: podium (2-1-3), top 10 en "Jouw positie" als je buiten de top 10 valt.
-- Volgorde: `User::leaderboard()` — meeste XP, dan gebruikersnaam (hoofdletterongevoelig via `LOWER()`,
-  zoals vroeger in MySQL; SQLite sorteert standaard hoofdlettergevoelig), dan ID.
+- Volgorde: `User::leaderboard()` — meeste XP, dan gebruikersnaam (hoofdletterongevoelig via `LOWER()`),
+  dan ID.
   `User::leaderboardRank()` telt met dezelfde regels.
+- De ranglijst heeft de categorieën **Algemeen** (standaard, `?category=algemeen`) en **Vrienden**
+  (`?category=vrienden`). De algemene ranglijst toont de top 10 en je positie als je daarbuiten valt;
+  de vriendenranglijst toont jou en al je vrienden. `resources/js/leaderboard.js` wisselt de categorie
+  zonder paginaherlading en swipet alleen de ranglijstinhoud; de selectiepil schuift mee.
 - Profiel `/profiel/{user}`: initialen, "Over mij", totaal XP, rang en de activiteiten van die gebruiker
   (`<x-community-card>`, 5 per pagina). De gebruikersnaam op een activiteitkaart linkt naar het profiel.
-- **Let op:** in de app heeft elk toestel een eigen SQLite-database; de ranglijst toont dus alleen
-  gebruikers die op dat toestel staan.
+- De algemene ranglijst komt van de server en is voor iedereen gelijk.
+
+## Vrienden (`FriendController`, `FriendService`)
+
+- Tabel `friendships`: `user_id` stuurt een verzoek aan `friend_id`, `status` is `pending` of `accepted`
+  (`accepted_at`). Eén rij per paar; verwijderen van een account verwijdert ook de vriendschappen (cascade).
+- Alle regels staan in `App\Services\FriendService`: verzoek sturen (stuurde de ander jou al een verzoek,
+  dan zijn jullie meteen vrienden), accepteren, weigeren/annuleren/verwijderen (één actie: de rij weg),
+  `status()` (`none`, `sent`, `received`, `friends`, `self`), `friends()`, `incoming()`, `outgoing()`,
+  `leaderboard()` en `search()`.
+- Pagina `/vrienden` (`friends.index`, via de knop "Vrienden" bij de vriendenranglijst): zoeken op
+  gebruikersnaam of naam (min. 2 tekens), binnengekomen verzoeken, je vrienden en verstuurde verzoeken.
+  Een naam opent het profiel (`?from=vrienden`, terugknop gaat dan naar de vriendenpagina).
+- Routes: `POST /vrienden/{user}` (verzoek), `POST /vrienden/{user}/accepteren`, `DELETE /vrienden/{user}`.
+  Na de actie terug naar de vorige pagina met een melding (`friend_status`).
+- De knoppen per situatie staan in `<x-friend-action>` (op de vriendenpagina en op het profiel);
+  `resources/js/friends.js` vraagt bevestiging voordat je een vriend verwijdert.
 
 ## Bedrijfsregels (`ChallengeService`)
 
@@ -234,6 +257,19 @@ Voltooien gebeurt in één databasetransactie: completion-rij invoegen (een dubb
 - Home: de melding "Te lang gezeten! (X min)" gebruikt de herinneringsfrequentie. Na het vinkje
   bewaart `home.js` het moment van wegklikken en toont de melding na X minuten opnieuw.
 
+## Rondleiding voor nieuwe gebruikers (driver.js)
+
+Een nieuwe gebruiker krijgt op elke pagina één keer een rondleiding (niet op het loginscherm en in het admin-dashboard).
+
+- `AppSupportTours` koppelt routes aan rondleidingen; de stappen en teksten staan in `resources/js/tours.js`.
+  Een stap wijst met `target` naar `data-tour="…"` in de view; staat dat element er niet, dan vervalt de stap.
+- De layout laadt `tour.js` en `tour.css` alleen als er op de pagina nog een rondleiding niet is gezien.
+- Klaar of weggeklikt met het kruisje/Escape: `tour.js` slaat de naam op in `users.seen_tours` (`tours.seen`).
+- Home heeft er drie (`home`, `ranglijst`, `leren`); `footer-nav.js` meldt een tabwissel met `upmove:screen-changed`.
+- De migratie zette bij bestaande accounts alles op gezien. Opnieuw bekijken (testen): zet `seen_tours` op `NULL`.
+- Nieuwe pagina? Voeg de naam toe in `Tours` en `tours.js` en zet `data-tour` in de view. Let op: bestaande
+  gebruikers zien die nieuwe rondleiding dan ook, tenzij een migratie hem bij hen op gezien zet.
+
 ## Client-side
 
 | Bestand | Doel | localStorage-sleutels |
@@ -241,11 +277,38 @@ Voltooien gebeurt in één databasetransactie: completion-rij invoegen (een dubb
 | `app-settings.js` | dark mode toepassen, `window.UpMoveSettings` | `upmove:dark-mode`, `upmove:work-hours` (reserve; server gaat voor) |
 | `settings-page.js` | instellingenpagina, opslaan via `settings.update` | `upmove:settings:{userId}` (reserve) |
 | `home.js` | melding wegklikken + aftelklok | `project-in-beweging:alert-dismissed-at:{userId}` |
+| `leaderboard.js` | categorieën wisselen met een swipe-overgang | – |
 | `community.js` | reactiepaneel open/dicht | – |
 | `footer-nav.js` | schermwissel zonder herladen | – |
 | `login.js` | login ↔ registratie | – |
 | `account-page.js` | verwijderdialoog, wachtwoordcontrole | – |
-| `activities.js` | afbeelding kiezen (native galerij of bestandsupload + voorbeeld) | – |
+| `activities.js` | afbeelding kiezen (bestandsupload + voorbeeld) | – |
+| `page-transitions.js` | slide-overgang tussen pagina's (richting vooruit/terug) | sessionStorage `upmove:page-transition` |
 
-`app-settings.js` wordt in de `<head>` geladen (niet als module), zodat dark mode wordt toegepast
-vóórdat de pagina wordt getekend, net als vroeger.
+`app-settings.js` en `page-transitions.js` (allebei in `public/js/`) worden in de `<head>` geladen (niet als
+module), zodat ze werken vóórdat de pagina wordt getekend.
+
+## Pagina-overgangen
+
+Elke pagina van de site (niet het admin-dashboard) schuift in met een slide-overgang:
+`resources/css/page-transition.css` (cross-document view transitions, 480 ms) en `public/js/page-transitions.js`.
+Browsers zonder ondersteuning wisselen gewoon direct van pagina.
+
+- **Vooruit** (nieuwe pagina van rechts): een klik op een gewone link naar een andere pagina.
+- **Terug** (nieuwe pagina van links): links met `data-transition="back"` (alle terug-pijltjes),
+  `rel="prev"` (Vorige), een tab links van de huidige in de onderste navigatie, en de terugknop van de browser.
+- **Geen overgang**: formulieren (like, reactie, opslaan, challenge voltooien), herladen, links naar een
+  `#anker` op dezelfde pagina, tabwissels op home zonder nieuwe pagina, en links met `data-transition="none"`.
+- **Tabs op home** (Home, Ranglijst, Leren wisselen zonder nieuwe pagina): `footer-nav.js` gebruikt dezelfde
+  overgang via `document.startViewTransition()`; naar een tab rechts = vooruit, links = terug.
+- De **navigatiebalk** (`view-transition-name: upmove-footer`) schuift niet mee; hij vervaagt alleen naar
+  of van een pagina zonder balk.
+- Nieuwe terug-knop? Zet er `data-transition="back"` op.
+
+## Navigatiebalk (`components/footer-nav.blade.php`)
+
+Zwevende balk van glas (`.upmove-glass-nav` in `app.css`): blur, glanzende rand, alleen iconen (de naam staat
+in `aria-label` en als `sr-only`-tekst). Een glazen pil (`.upmove-glass-indicator`) staat achter het actieve
+icoon; de positie is de CSS-variabele `--active-index` (0 = Home … 4 = Instellingen). Bij een tabwissel op
+home schuift de pil direct mee; naar een andere pagina onthoudt `footer-nav.js` de oude positie even
+(sessionStorage `upmove:nav-index`) zodat de pil op de nieuwe pagina van de oude naar de nieuwe tab schuift.

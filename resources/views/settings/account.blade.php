@@ -10,7 +10,8 @@
                 <a
                     href="{{ route('settings') }}"
                     class="settings-card absolute left-0 grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm transition hover:bg-[#f4f6f8] active:scale-95 focus-visible:outline-2 focus-visible:outline-orange"
-                    aria-label="Terug naar instellingen">
+                    aria-label="Terug naar instellingen"
+                    data-transition="back">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
@@ -35,7 +36,7 @@
                 </section>
 
                 <section class="mb-6">
-                    <h2 class="settings-label mb-2 px-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#5f6672]">Over mij</h2>
+                    <h2 class="settings-label mb-2 px-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#5f6672]" data-tour="account-over-mij">Over mij</h2>
                     <form method="post" action="{{ route('account.about') }}" class="account-surface overflow-hidden rounded-[18px] bg-white shadow-[0_4px_14px_rgba(20,28,38,0.05)]">
                         <fieldset class="contents">
                             @csrf
@@ -59,7 +60,7 @@
                 </section>
 
                 <section class="mb-6">
-                    <h2 class="settings-label mb-2 px-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#5f6672]">Profiel</h2>
+                    <h2 class="settings-label mb-2 px-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#5f6672]" data-tour="account-profiel">Profiel</h2>
                     <!-- Profielgegevens worden bijgewerkt in de bestaande users-tabel. -->
                     <form method="post" action="{{ route('account.profile') }}" class="account-surface overflow-hidden rounded-[18px] bg-white shadow-[0_4px_14px_rgba(20,28,38,0.05)]">
                         <fieldset class="contents">
@@ -117,7 +118,7 @@
                 <section class="mb-6">
                     <h2 class="settings-label mb-2 px-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#5f6672]">Beveiliging</h2>
                     <!-- Inklapbaar wachtwoordformulier houdt de mobiele pagina compact. -->
-                    <details class="account-surface overflow-hidden rounded-[18px] bg-white shadow-[0_4px_14px_rgba(20,28,38,0.05)]" @if ($passwordFormOpen) open @endif>
+                    <details data-tour="account-wachtwoord" class="account-surface overflow-hidden rounded-[18px] bg-white shadow-[0_4px_14px_rgba(20,28,38,0.05)]" @if ($passwordFormOpen) open @endif>
                         <summary class="flex cursor-pointer list-none items-center gap-3 p-4 transition hover:bg-[#fafbfc] focus-visible:outline-2 focus-visible:outline-orange">
                             <span class="min-w-0 flex-1">
                                 <span class="block text-[13px] font-bold">Wachtwoord wijzigen</span>
@@ -156,7 +157,7 @@
                 <section class="mb-6">
                     <h2 class="settings-label mb-2 px-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#5f6672]">Account</h2>
                     <!-- Uitloggen en verwijderen zijn gescheiden, expliciete accountacties. -->
-                    <div class="account-surface overflow-hidden rounded-[18px] bg-white shadow-[0_4px_14px_rgba(20,28,38,0.05)]">
+                    <div class="account-surface overflow-hidden rounded-[18px] bg-white shadow-[0_4px_14px_rgba(20,28,38,0.05)]" data-tour="account-acties">
                         <form method="post" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="flex w-full items-center gap-3 p-4 text-left transition hover:bg-[#fafbfc] active:bg-[#f4f6f8] focus-visible:outline-2 focus-visible:outline-orange">

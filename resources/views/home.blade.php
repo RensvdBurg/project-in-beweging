@@ -12,7 +12,7 @@
     id="screen-home">
 
     <header class="home-motion mb-4 flex flex-wrap items-start justify-between gap-3 sm:mb-5">
-      <div class="min-w-0 flex-1">
+      <div class="min-w-0 flex-1" data-tour="home-xp">
         <p class="mb-0.5 text-sm font-medium text-muted">Welkom terug</p>
         <h1 class="text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">
           Hé, {{ $user->full_name }}
@@ -20,7 +20,7 @@
         <p class="text-sm font-bold text-orange">Totaal: {{ (int) $user->xp }} XP</p>
       </div>
       <div class="mb-4 flex shrink-0 justify-end">
-        <a href="{{ route('activities.index') }}"
+        <a href="{{ route('activities.index') }}" data-tour="home-activiteiten"
           class="home-action rounded-full px-3 py-2 text-xs font-bold text-white hover:bg-[#e02e06] bg-[#ff6b4a] cursor-pointer">Activiteiten</a>
       </div>
     </header>
@@ -51,7 +51,7 @@
       </section>
     @endforeach
 
-    <div id="alert-card"
+    <div id="alert-card" data-tour="home-melding"
       data-user-id="{{ $user->id }}"
       data-frequency="{{ $reminderMinutes }}"
       class="alert-card home-motion mb-4 flex w-full items-center gap-3 rounded-[18px] border-[1.5px] border-alert-border bg-alert-bg p-3.5 text-left sm:p-4"
@@ -103,7 +103,7 @@
       </div>
 
       @if ($selectedChallenge !== null)
-        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2" data-tour="home-opdracht">
 
           <div class="flex flex-col items-center gap-1 text-center">
             <span class="text-l font-extrabold tracking-tight sm:text-[22px]">
@@ -128,7 +128,7 @@
       <div class="my-4 h-px bg-[#e6e8ec]" aria-hidden="true"></div>
 
       @if ($selectedChallenge !== null)
-        <form method="post" action="{{ route('challenges.complete') }}" class="space-y-3">
+        <form method="post" action="{{ route('challenges.complete') }}" class="space-y-3" data-tour="home-voltooien">
           @csrf
           {{-- Na voltooien blijft "Lekker bezig!" staan tot er een nieuwe opdracht is (staat in de database) --}}
           @if ($challengeCompleted)
@@ -173,7 +173,7 @@
     </section>
 
 
-    <section class="home-motion home-card-interactive mb-5 flex items-center gap-3 rounded-[18px] border-2 border-teal bg-surface p-3 sm:p-3.5">
+    <section class="home-motion home-card-interactive mb-5 flex items-center gap-3 rounded-[18px] border-2 border-teal bg-surface p-3 sm:p-3.5" data-tour="home-timer">
 
       <div class="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl bg-teal-soft" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -196,7 +196,7 @@
 
     <section class="home-motion">
       <h2 class="mb-3 text-lg font-extrabold tracking-tight">Klaar voor de volgende opdracht?</h2>
-      <form method="post" action="{{ route('challenges.next') }}" class="rounded-[20px] bg-orange-soft p-4 sm:p-[18px]">
+      <form method="post" action="{{ route('challenges.next') }}" class="rounded-[20px] bg-orange-soft p-4 sm:p-[18px]" data-tour="home-wisselen">
         @csrf
         <div class="flex items-center gap-3">
           <div class="min-w-0 flex-1">
@@ -225,7 +225,7 @@
     {{-- Samen in beweging: activiteiten van alle gebruikers --}}
     <section class="home-motion mt-7" id="activity-feed" aria-labelledby="community-title">
       <p class="text-base font-extrabold text-orange">Samen in beweging</p>
-      <h2 id="community-title" class="text-xl font-extrabold tracking-tight">Activiteiten van iedereen</h2>
+      <h2 id="community-title" class="text-xl font-extrabold tracking-tight" data-tour="home-community">Activiteiten van iedereen</h2>
       <p class="mb-4 text-[13px] leading-snug text-[#6a707a]">Bekijk wat de UpMove-community allemaal heeft gedaan.</p>
 
       @if ($communityActivities->isEmpty())

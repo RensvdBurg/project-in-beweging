@@ -24,7 +24,7 @@
       Er staan nog geen deelnemers op de ranglijst.
     </p>
   @else
-    <section class="leaderboard-podium {{ $podiumLayout }}" aria-label="Top drie">
+    <section class="leaderboard-podium {{ $podiumLayout }}" aria-label="Top drie" data-tour="ranglijst-podium">
       @foreach ([1 => 2, 0 => 1, 2 => 3] as $podiumIndex => $rank)
         @isset($rankings[$podiumIndex])
           @php
@@ -55,7 +55,7 @@
 
     {{-- Het podium bevat posities 1-3; deze genummerde lijst toont de resterende posities. --}}
     <section class="rounded-[22px] bg-surface p-4 shadow-card sm:p-5" aria-labelledby="rankingTitle">
-      <h2 id="rankingTitle" class="mb-4 text-lg font-extrabold tracking-tight">Top 10</h2>
+      <h2 id="rankingTitle" class="mb-4 text-lg font-extrabold tracking-tight" data-tour="ranglijst-top10">Top 10</h2>
       @if ($rankings->count() > 3)
         <ol class="space-y-2">
           @foreach ($rankings->slice(3, 7)->values() as $index => $rankedUser)
@@ -99,7 +99,7 @@
 
     {{-- Toon de eigen positie apart als de ingelogde gebruiker buiten de top 10 valt. --}}
     @if ($currentUserRank > $rankings->count())
-      <section class="leaderboard-your-rank" aria-label="Jouw positie" data-reveal-rank="0">
+      <section class="leaderboard-your-rank" aria-label="Jouw positie" data-reveal-rank="0" data-tour="ranglijst-positie">
         <div class="min-w-0 flex-1">
           <p class="text-xs font-bold uppercase tracking-wide text-orange">Jouw positie</p>
           <p class="truncate text-base font-extrabold">
@@ -118,7 +118,7 @@
 
   {{-- Vriendenranglijst: jij en je vrienden (App\Services\FriendService::leaderboard). --}}
   <section class="mt-6 rounded-[22px] bg-surface p-4 shadow-card sm:p-5" aria-labelledby="friends-ranking-title">
-    <div class="mb-4 flex items-center justify-between gap-3">
+    <div class="mb-4 flex items-center justify-between gap-3" data-tour="ranglijst-vrienden">
       <h2 id="friends-ranking-title" class="scroll-mt-4 text-lg font-extrabold tracking-tight">Vriendenranglijst</h2>
       <a
         href="{{ route('friends.index') }}"

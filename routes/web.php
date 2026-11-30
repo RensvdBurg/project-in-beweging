@@ -9,6 +9,7 @@ use App\Http\Controllers\FriendController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\TourController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -50,6 +51,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/vrienden/{user}', [FriendController::class, 'store'])->whereNumber('user')->name('friends.store');
     Route::post('/vrienden/{user}/accepteren', [FriendController::class, 'accept'])->whereNumber('user')->name('friends.accept');
     Route::delete('/vrienden/{user}', [FriendController::class, 'destroy'])->whereNumber('user')->name('friends.destroy');
+
+    Route::post('/rondleidingen', [TourController::class, 'store'])->name('tours.seen');
 
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');

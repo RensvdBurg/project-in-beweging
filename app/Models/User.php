@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * @property array<string, mixed>|null $settings Opgeslagen instellingen (JSON, via de 'array'-cast).
+ * @property list<string>|null $seen_tours Rondleidingen die al zijn gezien (zie App\Support\Tours).
  * @property bool $is_admin Mag het admin-dashboard openen (niet mass-assignable).
  * @property Carbon|null $birth_date Geboortedatum (via de 'date'-cast).
  */
@@ -37,6 +38,7 @@ class User extends Authenticatable
             'xp' => 'integer',
             'password' => 'hashed',
             'settings' => 'array',
+            'seen_tours' => 'array',
             'is_admin' => 'boolean',
         ];
     }

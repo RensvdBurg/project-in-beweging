@@ -10,6 +10,12 @@
         'days' => $layoutSettings['workDays'],
         'schedule' => $layoutSettings['workSchedule'],
     ];
+
+    // Rondleidingen van deze pagina die een nieuwe gebruiker nog niet heeft gezien.
+    $unseenTours = auth()->check()
+        ? \App\Support\Tours::unseen(auth()->user(), request()->route()?->getName())
+        : [];
+    $tourAssets = $unseenTours === [] ? [] : ['resources/css/tour.css', 'resources/js/tour.js'];
 @endphp
 <html lang="nl"
     @auth data-user-id="{{ auth()->id() }}" @endauth
@@ -66,9 +72,18 @@
     <!-- TAILWIND + PAGINASCRIPTS -->
     <!-- ========================================= -->
 
-    @vite(array_merge(['resources/css/app.css', 'resources/css/page-transition.css'], $scripts ?? []))
+    @vite(array_merge(['resources/css/app.css', 'resources/css/page-transition.css'], $scripts ?? [], $tourAssets))
 </head>
 <body @isset($bodyClass) class="{{ $bodyClass }}" @endisset>
     @yield('body')
+
+    @if ($unseenTours !== [])
+        {{-- Voor resources/js/tour.js (rondleiding voor nieuwe gebruikers). --}}
+        <script type="application/json" id="tour-data">{!! json_encode([
+            'unseen' => $unseenTours,
+            'url' => route('tours.seen'),
+            'token' => csrf_token(),
+        ], JSON_HEX_TAG | JSON_THROW_ON_ERROR) !!}</script>
+    @endif
 </body>
 </html>

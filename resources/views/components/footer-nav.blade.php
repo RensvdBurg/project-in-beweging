@@ -46,7 +46,8 @@
 <nav
   class="upmove-footer upmove-glass-nav fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2"
   style="--active-index: {{ $activeIndex }}"
-  aria-label="Hoofdnavigatie">
+  aria-label="Hoofdnavigatie"
+  data-tour="navigatie">
   <div class="relative grid grid-cols-5 p-1.5">
 
     <span class="upmove-glass-indicator" aria-hidden="true"></span>

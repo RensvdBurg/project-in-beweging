@@ -164,6 +164,12 @@
     }
 
 
+    // Laat andere scripts (tour.js) weten dat er een ander tabblad in beeld staat.
+    function announceScreen() {
+      window.dispatchEvent(new CustomEvent('upmove:screen-changed'));
+    }
+
+
     /*
      * Wisselen van tab op home met dezelfde slide-overgang als tussen pagina's
      * (resources/css/page-transition.css): naar een tab rechts = vooruit, links = terug.
@@ -182,6 +188,7 @@
         || from === to
       ) {
         openScreen(screenName, true);
+        announceScreen();
         return;
       }
 
@@ -194,6 +201,7 @@
 
       transition.finished.finally(() => {
         root.classList.remove('page-transition-back');
+        announceScreen();
       });
 
     }

@@ -55,6 +55,7 @@ routes/web.php
 | GET | `/activiteiten/{activity}/afbeelding` | `activities.image` | signed | `ActivityController@image` (zonder sessie; alleen in de app gebruikt) |
 | GET | `/profiel/{user}` | `profile.show` | auth | `ProfileController@show` (`?from=home\|ranglijst`, `?activity_page=n`) |
 | GET | `/statistieken` | `statistics` | auth | view `statistics.index` (nog zonder gegevens, zoals in de vanilla-versie) |
+| POST | `/rondleidingen` | `tours.seen` | auth | `TourController@store` (rondleiding gezien) |
 | GET | `/settings` | `settings` | auth | `SettingsController@index` |
 | GET | `/settings/account` | `account` | auth | `AccountController@show` |
 | PUT | `/settings/account/profile` | `account.profile` | auth | `AccountController@updateProfile` |
@@ -78,6 +79,7 @@ Een gast die `/` opent, gaat naar `/login`; een ingelogde gebruiker die `/login`
 | birth_date | date | |
 | xp | unsigned integer, standaard 0 | totaal verdiende XP |
 | is_admin | boolean, standaard false | mag het admin-dashboard openen (zie `docs/07-admin-dashboard.md`) |
+| seen_tours | json, nullable | rondleidingen die al zijn gezien (zie "Rondleiding") |
 | remember_token, timestamps | | Laravel-standaard |
 
 ### `challenges`
@@ -252,6 +254,19 @@ Voltooien gebeurt in één databasetransactie: completion-rij invoegen (een dubb
   kijkt naar de tijden van vandaag en ook naar een nachtdienst van gisteren (bijv. 22:00 - 06:00).
 - Home: de melding "Te lang gezeten! (X min)" gebruikt de herinneringsfrequentie. Na het vinkje
   bewaart `home.js` het moment van wegklikken en toont de melding na X minuten opnieuw.
+
+## Rondleiding voor nieuwe gebruikers (driver.js)
+
+Een nieuwe gebruiker krijgt op elke pagina één keer een rondleiding (niet op het loginscherm en in het admin-dashboard).
+
+- `AppSupportTours` koppelt routes aan rondleidingen; de stappen en teksten staan in `resources/js/tours.js`.
+  Een stap wijst met `target` naar `data-tour="…"` in de view; staat dat element er niet, dan vervalt de stap.
+- De layout laadt `tour.js` en `tour.css` alleen als er op de pagina nog een rondleiding niet is gezien.
+- Klaar of weggeklikt met het kruisje/Escape: `tour.js` slaat de naam op in `users.seen_tours` (`tours.seen`).
+- Home heeft er drie (`home`, `ranglijst`, `leren`); `footer-nav.js` meldt een tabwissel met `upmove:screen-changed`.
+- De migratie zette bij bestaande accounts alles op gezien. Opnieuw bekijken (testen): zet `seen_tours` op `NULL`.
+- Nieuwe pagina? Voeg de naam toe in `Tours` en `tours.js` en zet `data-tour` in de view. Let op: bestaande
+  gebruikers zien die nieuwe rondleiding dan ook, tenzij een migratie hem bij hen op gezien zet.
 
 ## Client-side
 

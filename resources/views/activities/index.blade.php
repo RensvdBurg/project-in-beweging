@@ -36,7 +36,7 @@
                 <h2 class="settings-label mb-2 px-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#5f6672]">Activiteit toevoegen</h2>
                 <form method="post" action="{{ route('activities.store') }}" enctype="multipart/form-data" class="account-surface overflow-hidden rounded-[18px] bg-white shadow-[0_4px_14px_rgba(20,28,38,0.05)]">
                     @csrf
-                    <label class="block p-4">
+                    <label class="block p-4" data-tour="activiteiten-titel">
                         <span class="settings-label mb-1.5 block text-[11px] font-semibold text-[#5f6672]">Titel</span>
                         <input
                             type="text"
@@ -59,7 +59,7 @@
                             class="account-input block w-full resize-y rounded-xl border border-[#e5e8ec] bg-white px-3 py-2.5 text-[13px] font-medium leading-relaxed outline-none transition placeholder:text-[#8f96a0] focus:border-orange focus-visible:ring-2 focus-visible:ring-orange/30">{{ old('description') }}</textarea>
                     </label>
                     <div class="settings-divider mx-4 h-px bg-[#eceef2]"></div>
-                    <div class="p-4">
+                    <div class="p-4" data-tour="activiteiten-afbeelding">
                         <span class="settings-label mb-1.5 block text-[11px] font-semibold text-[#5f6672]">Afbeelding <span class="font-medium">(optioneel)</span></span>
 
                         <input
@@ -73,14 +73,14 @@
                     </div>
                     <div class="settings-divider mx-4 h-px bg-[#eceef2]"></div>
                     <div class="flex justify-end p-4">
-                        <button type="submit" class="rounded-xl bg-orange px-4 py-2.5 text-[12px] font-bold text-white transition hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange">Activiteit opslaan</button>
+                        <button type="submit" data-tour="activiteiten-opslaan" class="rounded-xl bg-orange px-4 py-2.5 text-[12px] font-bold text-white transition hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange">Activiteit opslaan</button>
                     </div>
                 </form>
             </section>
 
             {{-- Overzicht: de laatste vijf eigen activiteiten --}}
             <section class="mb-6">
-                <div class="mb-2 flex items-baseline justify-between px-0.5">
+                <div class="mb-2 flex items-baseline justify-between px-0.5" data-tour="activiteiten-mijn">
                     <h2 class="settings-label text-[11px] font-extrabold uppercase tracking-wide text-[#5f6672]">Mijn activiteiten</h2>
                     <span class="settings-description text-[11px] font-semibold text-[#656c77]">{{ $activityCount }} totaal</span>
                 </div>

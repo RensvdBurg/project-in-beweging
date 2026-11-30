@@ -39,7 +39,7 @@
                     <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted">{{ $profile->about_me }}</p>
                 </div>
             @endif
-            <div class="mt-6 grid grid-cols-2 gap-3">
+            <div class="mt-6 grid grid-cols-2 gap-3" data-tour="profiel-cijfers">
                 <div class="rounded-2xl bg-app-bg p-4">
                     <p class="text-xs font-semibold text-muted">Totaal XP</p>
                     <p class="mt-1 text-lg font-extrabold text-orange">{{ (int) $profile->xp }}</p>
@@ -52,7 +52,7 @@
 
             {{-- Vriendschap: toevoegen, verzoek annuleren/accepteren of verwijderen (niet op je eigen profiel). --}}
             @if ($friendStatus !== \App\Services\FriendService::SELF)
-                <div class="mt-4">
+                <div class="mt-4" data-tour="profiel-vriend">
                     @if ($friendMessage !== '')
                         <p class="mb-3 rounded-xl bg-teal-soft px-4 py-2.5 text-xs font-semibold text-[#18796f]" role="status">{{ $friendMessage }}</p>
                     @endif
@@ -64,7 +64,7 @@
         <section class="mt-6" aria-labelledby="profile-activities-title">
             <header class="mb-3">
                 <p class="mb-1 text-sm font-bold text-orange">Gedeeld door {{ $profile->full_name }}</p>
-                <h2 id="profile-activities-title" class="scroll-mt-4 text-xl font-extrabold tracking-tight">Activiteiten</h2>
+                <h2 id="profile-activities-title" class="scroll-mt-4 text-xl font-extrabold tracking-tight" data-tour="profiel-activiteiten">Activiteiten</h2>
             </header>
 
             @if ($activities->isEmpty())

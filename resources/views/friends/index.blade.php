@@ -32,7 +32,7 @@
             {{-- ZOEKEN EN TOEVOEGEN --}}
             <section class="mb-6" aria-labelledby="friends-search-title">
                 <h2 id="friends-search-title" class="{{ $labelClass }}">Vrienden zoeken</h2>
-                <form method="get" action="{{ route('friends.index') }}" class="flex gap-2" role="search">
+                <form method="get" action="{{ route('friends.index') }}" class="flex gap-2" role="search" data-tour="vrienden-zoeken">
                     <label class="min-w-0 flex-1">
                         <span class="sr-only">Zoek op gebruikersnaam of naam</span>
                         <input
@@ -71,7 +71,7 @@
             {{-- BINNENGEKOMEN VERZOEKEN --}}
             @if ($incoming->isNotEmpty())
                 <section class="mb-6" aria-labelledby="friends-incoming-title">
-                    <h2 id="friends-incoming-title" class="{{ $labelClass }}">Vriendschapsverzoeken ({{ $incoming->count() }})</h2>
+                    <h2 id="friends-incoming-title" class="{{ $labelClass }}" data-tour="vrienden-verzoeken">Vriendschapsverzoeken ({{ $incoming->count() }})</h2>
                     <ul class="{{ $cardClass }}">
                         @foreach ($incoming as $person)
                             <li class="{{ $rowClass }} @if (! $loop->first) border-t border-[#eceef2] @endif">
@@ -85,7 +85,7 @@
 
             {{-- MIJN VRIENDEN --}}
             <section class="mb-6" aria-labelledby="friends-list-title">
-                <h2 id="friends-list-title" class="{{ $labelClass }}">Mijn vrienden ({{ $friends->count() }})</h2>
+                <h2 id="friends-list-title" class="{{ $labelClass }}" data-tour="vrienden-lijst">Mijn vrienden ({{ $friends->count() }})</h2>
                 @if ($friends->isEmpty())
                     <p class="{{ $cardClass }} settings-description p-4 text-[12px] font-semibold text-[#656c77]">
                         Je hebt nog geen vrienden. Zoek hierboven op gebruikersnaam om iemand toe te voegen.

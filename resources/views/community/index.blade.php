@@ -18,7 +18,7 @@
                 <h1 class="text-[17px] font-extrabold tracking-tight">Samen in beweging</h1>
             </header>
 
-            <p class="settings-description mb-3 px-0.5 text-[11px] font-semibold text-[#656c77]">
+            <p class="settings-description mb-3 px-0.5 text-[11px] font-semibold text-[#656c77]" data-tour="community-aantal">
                 @if ($activities->firstItem() === $activities->lastItem())
                     {{ $activities->firstItem() }} van {{ $activities->total() }} activiteiten
                 @else
@@ -33,7 +33,7 @@
             </div>
 
             @if ($activities->hasPages())
-                <nav class="mt-5 flex items-center justify-between gap-3" aria-label="Paginering">
+                <nav class="mt-5 flex items-center justify-between gap-3" aria-label="Paginering" data-tour="paginering">
                     @if ($activities->onFirstPage())
                         <span class="settings-button rounded-xl bg-[#f4f6f8] px-4 py-2.5 text-[12px] font-bold opacity-40" aria-disabled="true">Vorige</span>
                     @else

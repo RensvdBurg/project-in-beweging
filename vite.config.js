@@ -18,6 +18,9 @@ export default defineConfig({
                 'resources/js/learn.js',
                 'resources/js/friends.js',
                 'resources/css/page-transition.css',
+                // Rondleiding voor nieuwe gebruikers (driver.js)
+                'resources/css/tour.css',
+                'resources/js/tour.js',
                 // Admin-dashboard (alles in de map admin/)
                 'admin/resources/css/admin.css',
                 'admin/resources/js/admin.js',

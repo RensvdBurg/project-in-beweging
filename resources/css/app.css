@@ -62,6 +62,14 @@ body {
    statistieken) niet naar rechts verspringen t.o.v. lange pagina's met scrollbalk. */
 html {
   scrollbar-gutter: stable;
+  /* Vloeiend scrollen op alle pagina's (ankerlinks en scrollen vanuit JavaScript). */
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -103,11 +111,111 @@ html.upmove-dark body {
   color: #f4f5f7;
 }
 
-/* Footer */
+/* Footer: zwevende navigatiebalk van glas (resources/views/components/footer-nav.blade.php) */
 
-html.upmove-dark .upmove-footer {
-  background-color: rgb(32 38 48 / 78%);
-  border-color: #343b46;
+.upmove-glass-nav {
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 72%), rgb(255 255 255 / 52%));
+  box-shadow:
+    0 12px 32px rgb(20 24 40 / 14%),
+    0 2px 6px rgb(20 24 40 / 6%),
+    inset 0 1px 0 rgb(255 255 255 / 90%),
+    inset 0 -1px 0 rgb(255 255 255 / 30%);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  /* Blijft staan tijdens de pagina-overgang (resources/css/page-transition.css). */
+  view-transition-name: upmove-footer;
+}
+
+/* Glazen "pil" achter het actieve icoon; schuift mee naar de gekozen tab. */
+.upmove-glass-indicator {
+  position: absolute;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  left: 0.375rem;
+  width: calc((100% - 0.75rem) / 5);
+  border: 1px solid rgb(255 255 255 / 85%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 95%), rgb(244 245 247 / 80%));
+  box-shadow:
+    0 4px 12px rgb(20 24 40 / 10%),
+    inset 0 1px 0 rgb(255 255 255 / 100%);
+  transform: translateX(calc(var(--active-index, 0) * 100%));
+  transition: transform 460ms cubic-bezier(0.3, 1.25, 0.45, 1);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upmove-glass-indicator {
+    transition: none;
+  }
+}
+
+/* Mededeling van een beheerder bovenaan Home (home.blade.php). */
+.announcement-card {
+  border-color: #ffd2c4;
+  background-color: #ffe8e1;
+}
+
+.announcement-message {
+  color: #4a4f57;
+}
+
+html.upmove-dark .announcement-card {
+  border-color: #5a3a30;
+  background-color: #382823;
+}
+
+html.upmove-dark .announcement-message {
+  color: #dce1e8;
+}
+
+html.upmove-dark .announcement-card button {
+  background-color: #2a313c;
+}
+
+/* Rood bolletje met het aantal openstaande vriendschapsverzoeken (bekericoon in de navigatie). */
+.upmove-nav-badge {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.55rem;
+  display: grid;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  place-items: center;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: #ff3b30;
+  box-shadow: 0 0 0 2px #ffffff;
+  color: #ffffff;
+  font-size: 0.625rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+html.upmove-dark .upmove-nav-badge {
+  box-shadow: 0 0 0 2px #232a35;
+}
+
+html.upmove-dark .upmove-glass-nav {
+  border-color: rgb(255 255 255 / 10%);
+  background: linear-gradient(180deg, rgb(42 49 60 / 70%), rgb(28 33 42 / 58%));
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 40%),
+    inset 0 1px 0 rgb(255 255 255 / 12%);
+}
+
+html.upmove-dark .upmove-glass-indicator {
+  border-color: rgb(255 255 255 / 12%);
+  background: linear-gradient(180deg, rgb(255 255 255 / 16%), rgb(255 255 255 / 8%));
+  box-shadow:
+    0 4px 12px rgb(0 0 0 / 25%),
+    inset 0 1px 0 rgb(255 255 255 / 14%);
+}
+
+html.upmove-dark .upmove-glass-nav .nav-item.text-\[\#656c77\] {
+  color: #a3acba;
 }
 
 /* Settings cards */
@@ -311,6 +419,33 @@ html.upmove-dark .home-change-hint {
   color: #e86a3a;
   font-size: 0.875rem;
   font-weight: 800;
+}
+
+.leaderboard-category-indicator {
+  position: absolute;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  left: 0.375rem;
+  width: calc((100% - 1rem) / 2);
+  border-radius: 9999px;
+  background: #ff6b4a;
+  transition: transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  pointer-events: none;
+}
+
+.leaderboard-category-tabs[data-active-category="vrienden"] .leaderboard-category-indicator {
+  transform: translateX(calc(100% + 0.25rem));
+}
+
+.leaderboard-category-panels {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaderboard-category-indicator {
+    transition-duration: 0.01ms;
+  }
 }
 
 .leaderboard-podium {

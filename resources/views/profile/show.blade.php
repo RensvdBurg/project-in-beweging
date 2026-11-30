@@ -1,15 +1,25 @@
 {{-- Profiel (vroeger pages/ranglijst/profile.php) --}}
-@extends('layouts.app', ['bodyClass' => 'upmove-profile min-h-dvh bg-app-bg font-sans text-ink', 'scripts' => ['resources/js/community.js']])
+@extends('layouts.app', ['bodyClass' => 'upmove-profile min-h-dvh bg-app-bg font-sans text-ink', 'scripts' => ['resources/js/community.js', 'resources/js/friends.js']])
+
+@php
+    // Terug naar waar je vandaan kwam: home (activiteit), de vriendenpagina of de ranglijst.
+    [$backUrl, $backLabel] = match ($from) {
+        'home' => [route('home', ['screen' => 'home']), 'Terug naar home'],
+        'vrienden' => [route('friends.index'), 'Terug naar vrienden'],
+        default => [route('home', ['screen' => 'ranglijst']), 'Terug naar ranglijst'],
+    };
+@endphp
 
 @section('title', $profile->full_name.' | Profiel')
 
 @section('body')
     <main class="mx-auto min-h-dvh w-full max-w-lg px-4 pb-10 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-6">
         <a
-            href="{{ $returnToHome ? route('home', ['screen' => 'home']).'#community-title' : route('home', ['screen' => 'ranglijst']) }}"
+            href="{{ $backUrl }}"
+            data-transition="back"
             class="mb-6 inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-sm font-bold text-ink shadow-card transition hover:-translate-x-1 focus-visible:outline-2 focus-visible:outline-orange">
             <span aria-hidden="true">&larr;</span>
-            {{ $returnToHome ? 'Terug naar activiteiten' : 'Terug naar ranglijst' }}
+            {{ $backLabel }}
         </a>
 
         <header class="mb-5">
@@ -29,7 +39,7 @@
                     <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted">{{ $profile->about_me }}</p>
                 </div>
             @endif
-            <div class="mt-6 grid grid-cols-2 gap-3">
+            <div class="mt-6 grid grid-cols-2 gap-3" data-tour="profiel-cijfers">
                 <div class="rounded-2xl bg-app-bg p-4">
                     <p class="text-xs font-semibold text-muted">Totaal XP</p>
                     <p class="mt-1 text-lg font-extrabold text-orange">{{ (int) $profile->xp }}</p>
@@ -39,12 +49,22 @@
                     <p class="mt-1 text-lg font-extrabold text-orange">#{{ $profileRank }}</p>
                 </div>
             </div>
+
+            {{-- Vriendschap: toevoegen, verzoek annuleren/accepteren of verwijderen (niet op je eigen profiel). --}}
+            @if ($friendStatus !== \App\Services\FriendService::SELF)
+                <div class="mt-4" data-tour="profiel-vriend">
+                    @if ($friendMessage !== '')
+                        <p class="mb-3 rounded-xl bg-teal-soft px-4 py-2.5 text-xs font-semibold text-[#18796f]" role="status">{{ $friendMessage }}</p>
+                    @endif
+                    <x-friend-action :user="$profile" :status="$friendStatus" size="lg" />
+                </div>
+            @endif
         </section>
 
         <section class="mt-6" aria-labelledby="profile-activities-title">
             <header class="mb-3">
                 <p class="mb-1 text-sm font-bold text-orange">Gedeeld door {{ $profile->full_name }}</p>
-                <h2 id="profile-activities-title" class="scroll-mt-4 text-xl font-extrabold tracking-tight">Activiteiten</h2>
+                <h2 id="profile-activities-title" class="scroll-mt-4 text-xl font-extrabold tracking-tight" data-tour="profiel-activiteiten">Activiteiten</h2>
             </header>
 
             @if ($activities->isEmpty())

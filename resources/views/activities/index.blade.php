@@ -9,7 +9,8 @@
                 <a
                     href="{{ route('home') }}"
                     class="settings-card absolute left-0 grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm transition hover:bg-[#f4f6f8] active:scale-95 focus-visible:outline-2 focus-visible:outline-orange"
-                    aria-label="Terug naar home">
+                    aria-label="Terug naar home"
+                    data-transition="back">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
@@ -35,7 +36,7 @@
                 <h2 class="settings-label mb-2 px-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#5f6672]">Activiteit toevoegen</h2>
                 <form method="post" action="{{ route('activities.store') }}" enctype="multipart/form-data" class="account-surface overflow-hidden rounded-[18px] bg-white shadow-[0_4px_14px_rgba(20,28,38,0.05)]">
                     @csrf
-                    <label class="block p-4">
+                    <label class="block p-4" data-tour="activiteiten-titel">
                         <span class="settings-label mb-1.5 block text-[11px] font-semibold text-[#5f6672]">Titel</span>
                         <input
                             type="text"
@@ -58,44 +59,28 @@
                             class="account-input block w-full resize-y rounded-xl border border-[#e5e8ec] bg-white px-3 py-2.5 text-[13px] font-medium leading-relaxed outline-none transition placeholder:text-[#8f96a0] focus:border-orange focus-visible:ring-2 focus-visible:ring-orange/30">{{ old('description') }}</textarea>
                     </label>
                     <div class="settings-divider mx-4 h-px bg-[#eceef2]"></div>
-                    <div class="p-4">
+                    <div class="p-4" data-tour="activiteiten-afbeelding">
                         <span class="settings-label mb-1.5 block text-[11px] font-semibold text-[#5f6672]">Afbeelding <span class="font-medium">(optioneel)</span></span>
 
-                        @if ($isNative)
-                            {{-- In de app: native galerijkiezer (NativePHP camera-plugin). --}}
-                            <input type="hidden" name="native_image_path" id="activity-native-image" value="">
-                            <button
-                                type="button"
-                                id="activity-pick-image"
-                                class="settings-button flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#d5d9df] bg-[#f4f6f8] px-3 py-3 text-[12px] font-bold text-[#5c616a] transition active:scale-[0.99]">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                    <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7" />
-                                    <circle cx="9" cy="10" r="1.6" stroke="currentColor" stroke-width="1.5" />
-                                    <path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
-                                </svg>
-                                <span id="activity-pick-label">Kies een afbeelding</span>
-                            </button>
-                        @else
-                            <input
-                                type="file"
-                                name="image"
-                                id="activity-image"
-                                accept="image/jpeg,image/png,image/webp,image/gif,image/heic"
-                                class="account-input block w-full rounded-xl border border-[#e5e8ec] bg-white px-3 py-2 text-[12px] font-medium text-[#5c616a] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-orange-soft file:px-3 file:py-1.5 file:text-[12px] file:font-bold file:text-orange">
-                        @endif
+                        <input
+                            type="file"
+                            name="image"
+                            id="activity-image"
+                            accept="image/jpeg,image/png,image/webp,image/gif,image/heic"
+                            class="account-input block w-full rounded-xl border border-[#e5e8ec] bg-white px-3 py-2 text-[12px] font-medium text-[#5c616a] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-orange-soft file:px-3 file:py-1.5 file:text-[12px] file:font-bold file:text-orange">
 
                         <img id="activity-image-preview" alt="" class="mt-3 hidden h-40 w-full rounded-xl object-cover">
                     </div>
                     <div class="settings-divider mx-4 h-px bg-[#eceef2]"></div>
                     <div class="flex justify-end p-4">
-                        <button type="submit" class="rounded-xl bg-orange px-4 py-2.5 text-[12px] font-bold text-white transition hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange">Activiteit opslaan</button>
+                        <button type="submit" data-tour="activiteiten-opslaan" class="rounded-xl bg-orange px-4 py-2.5 text-[12px] font-bold text-white transition hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange">Activiteit opslaan</button>
                     </div>
                 </form>
             </section>
 
             {{-- Overzicht: de laatste vijf eigen activiteiten --}}
             <section class="mb-6">
-                <div class="mb-2 flex items-baseline justify-between px-0.5">
+                <div class="mb-2 flex items-baseline justify-between px-0.5" data-tour="activiteiten-mijn">
                     <h2 class="settings-label text-[11px] font-extrabold uppercase tracking-wide text-[#5f6672]">Mijn activiteiten</h2>
                     <span class="settings-description text-[11px] font-semibold text-[#656c77]">{{ $activityCount }} totaal</span>
                 </div>

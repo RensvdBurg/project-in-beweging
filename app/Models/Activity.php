@@ -23,7 +23,7 @@ class Activity extends Model
     /**
      * Afbeeldingen staan op de "public"-schijf (storage/app/public) en worden
      * via een eigen route geserveerd, zodat het ook zonder `storage:link`
-     * werkt (in de browser én in de NativePHP-app).
+     * werkt.
      */
     public const IMAGE_DISK = 'public';
 
@@ -75,9 +75,9 @@ class Activity extends Model
             return null;
         }
 
-        // Browser: direct het statische bestand via de storage-link, zonder PHP-request.
-        // De NativePHP-app serveert geen bestanden buiten public/, dus daar via de route.
-        if (! config('nativephp-internal.running', false) && is_dir(public_path('storage'))) {
+        // Met `php artisan storage:link`: direct het statische bestand, zonder PHP-request.
+        // Zonder die link via de ondertekende route (ActivityController::image).
+        if (is_dir(public_path('storage'))) {
             return asset('storage/'.$this->image_path);
         }
 

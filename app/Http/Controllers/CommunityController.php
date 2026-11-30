@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Activity;
 use App\Models\ActivityComment;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,11 +22,11 @@ class CommunityController extends Controller
 
     public function index(Request $request): View|RedirectResponse
     {
-        if (Activity::query()->count() <= self::PER_PAGE) {
+        $activities = Activity::query()->forFeed($request->user())->paginate(self::PER_PAGE);
+
+        if ($activities->total() <= self::PER_PAGE) {
             return redirect()->route('home');
         }
-
-        $activities = Activity::query()->forFeed($request->user())->paginate(self::PER_PAGE);
 
         if ($activities->isEmpty() && $activities->currentPage() > 1) {
             return redirect()->route('community.index', ['page' => $activities->lastPage()]);
@@ -50,41 +51,42 @@ class CommunityController extends Controller
             return $this->cardResponse($request, $activity, $request->boolean('open_comments'));
         }
 
-        return $this->backToActivity($activity);
+        return $this->backToActivity($activity->id);
     }
 
     public function comment(Request $request, Activity $activity): RedirectResponse|JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'body' => ['required', 'string', 'max:1000'],
-        ], [
-            'body.required' => 'Schrijf eerst een reactie.',
-            'body.max' => 'Een reactie mag maximaal 1000 tekens bevatten.',
-            'body.*' => 'Schrijf eerst een reactie.',
-        ]);
+        $validator = Validator::make(
+            ['body' => trim((string) $request->input('body', ''))],
+            ['body' => ['required', 'string', 'max:1000']],
+            [
+                'body.max' => 'Een reactie mag maximaal 1000 tekens bevatten.',
+                'body.*' => 'Schrijf eerst een reactie.',
+            ],
+        );
 
-        if ($validator->fails() || trim((string) $request->input('body')) === '') {
-            $error = $validator->errors()->first('body') ?: 'Schrijf eerst een reactie.';
+        if ($validator->fails()) {
+            $error = $validator->errors()->first('body');
 
             if ($request->expectsJson()) {
                 return $this->cardResponse($request, $activity, true, $error, 422);
             }
 
-            return $this->backToActivity($activity)
+            return $this->backToActivity($activity->id)
                 ->withInput($request->only('body'))
                 ->with(['open_comments' => $activity->id, 'comment_error' => $error]);
         }
 
         $activity->comments()->create([
             'user_id' => $request->user()->id,
-            'body' => trim((string) $request->input('body')),
+            'body' => $validator->validated()['body'],
         ]);
 
         if ($request->expectsJson()) {
             return $this->cardResponse($request, $activity, true);
         }
 
-        return $this->backToActivity($activity)->with('open_comments', $activity->id);
+        return $this->backToActivity($activity->id)->with('open_comments', $activity->id);
     }
 
     /**
@@ -92,15 +94,16 @@ class CommunityController extends Controller
      */
     public function destroyComment(Request $request, ActivityComment $comment): RedirectResponse|JsonResponse
     {
-        abort_unless($comment->user_id === $request->user()->id, 403);
+        abort_unless($comment->user_id === $request->user()->id, 403, 'Je kunt alleen je eigen reacties verwijderen.');
 
+        $activity = $comment->activity;
         $comment->delete();
 
         if ($request->expectsJson()) {
-            return $this->cardResponse($request, $comment->activity, true);
+            return $this->cardResponse($request, $activity, true);
         }
 
-        return $this->backToActivity($comment->activity)->with('open_comments', $comment->activity_id);
+        return $this->backToActivity($activity->id)->with('open_comments', $activity->id);
     }
 
     /**
@@ -109,7 +112,9 @@ class CommunityController extends Controller
      */
     private function cardResponse(Request $request, Activity $activity, bool $openComments, string $commentError = '', int $status = 200): JsonResponse
     {
-        $activity = Activity::query()->forFeed($request->user())->findOrFail($activity->id);
+        /** @var User $viewer */
+        $viewer = $request->user();
+        $activity = Activity::query()->forFeed($viewer)->findOrFail($activity->id);
 
         $html = Blade::render(
             '<x-community-card :activity="$activity" :open-comments="$openComments" :comment-error="$commentError" :profile-from="$profileFrom" />',
@@ -117,7 +122,7 @@ class CommunityController extends Controller
                 'activity' => $activity,
                 'openComments' => $openComments ? $activity->id : 0,
                 'commentError' => $commentError,
-                'profileFrom' => $request->input('profile_from') === 'ranglijst' ? 'ranglijst' : 'home',
+                'profileFrom' => in_array($request->input('profile_from'), ['ranglijst', 'vrienden'], true) ? $request->input('profile_from') : 'home',
             ],
         );
 
@@ -127,8 +132,8 @@ class CommunityController extends Controller
     /**
      * Terug naar de pagina waar op de knop is gedrukt (home of community), bij dezelfde card.
      */
-    private function backToActivity(Activity $activity): RedirectResponse
+    private function backToActivity(int $activityId): RedirectResponse
     {
-        return redirect()->back(fallback: route('home'))->withFragment('activiteit-'.$activity->id);
+        return redirect()->back(fallback: route('home'))->withFragment('activiteit-'.$activityId);
     }
 }

@@ -62,6 +62,11 @@ In dark mode is gedempte tekst `#a3acba` (6,6:1 op een kaart).
 
 De aanmeldpagina is bewust altijd licht (`.auth-page`).
 
+Het admin-dashboard gebruikt een eigen CSS-bundel, maar laadt dezelfde lokaal gebundelde Montserrat-fonts
+en dezelfde lettertypefamilie als de site. De donkere variant gebruikt eveneens `upmove-dark`; kaarten,
+formulieren, statuskleuren en de bevestigingsdialoog zijn in `admin/resources/css/admin.css` afgestemd op
+het donkere palet.
+
 ## Mobiel
 
 - `viewport-fit=cover` + `env(safe-area-inset-*)` voor notch/home-indicator (al in het design).

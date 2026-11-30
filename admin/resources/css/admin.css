@@ -8,7 +8,7 @@
 @source "../js";
 
 @theme {
-  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Montserrat", Arial, sans-serif;
 
   --color-orange: #ff6b4a;
   --color-orange-soft: #ffe8e1;
@@ -38,7 +38,7 @@ html {
   min-height: 100dvh;
   background: #f7f8fa;
   color: #20242a;
-  font-family: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Montserrat", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -308,64 +308,69 @@ html.upmove-dark .admin-body {
 }
 
 @layer components {
-html.upmove-dark .admin-card,
-html.upmove-dark .admin-sidebar,
-html.upmove-dark .admin-icon-btn,
+  html.upmove-dark .admin-card,
+  html.upmove-dark .admin-sidebar,
+  html.upmove-dark .admin-icon-btn,
+  html.upmove-dark .admin-dialog {
+    background: #202630;
+    color: #f4f5f7;
+  }
+
+  html.upmove-dark .admin-sidebar {
+    border-color: #343b46;
+  }
+
+  html.upmove-dark .admin-topbar {
+    background: rgb(21 25 32 / 88%);
+  }
+
+  html.upmove-dark .admin-card-hover:hover,
+  html.upmove-dark .admin-icon-btn:hover,
+  html.upmove-dark .admin-nav-link:hover {
+    background: #2a313c;
+    color: #f4f5f7;
+  }
+
+  html.upmove-dark .admin-nav-link[aria-current="page"] {
+    background: #ff6b4a;
+    color: #ffffff;
+  }
+
+  html.upmove-dark .admin-muted,
+  html.upmove-dark .admin-label,
+  html.upmove-dark .admin-nav-link {
+    color: #a3acba;
+  }
+
+  html.upmove-dark .admin-divider,
+  html.upmove-dark .admin-row + .admin-row {
+    border-color: #343b46;
+  }
+
+  html.upmove-dark .admin-input {
+    border-color: #3c4654;
+    background: #2a313c;
+    color: #f4f5f7;
+  }
+
+  html.upmove-dark .admin-btn-secondary {
+    background: #2a313c;
+    color: #f4f5f7;
+  }
+
+  html.upmove-dark .admin-btn-secondary:hover {
+    background: #343b46;
+  }
+
+  html.upmove-dark .admin-btn-danger:hover {
+    background: rgb(220 38 38 / 15%);
+  }
+
+}
+
 html.upmove-dark .admin-dialog {
   background: #202630;
   color: #f4f5f7;
-}
-
-html.upmove-dark .admin-sidebar {
-  border-color: #343b46;
-}
-
-html.upmove-dark .admin-topbar {
-  background: rgb(21 25 32 / 88%);
-}
-
-html.upmove-dark .admin-card-hover:hover,
-html.upmove-dark .admin-icon-btn:hover,
-html.upmove-dark .admin-nav-link:hover {
-  background: #2a313c;
-  color: #f4f5f7;
-}
-
-html.upmove-dark .admin-nav-link[aria-current="page"] {
-  background: #ff6b4a;
-  color: #ffffff;
-}
-
-html.upmove-dark .admin-muted,
-html.upmove-dark .admin-label,
-html.upmove-dark .admin-nav-link {
-  color: #a3acba;
-}
-
-html.upmove-dark .admin-divider,
-html.upmove-dark .admin-row + .admin-row {
-  border-color: #343b46;
-}
-
-html.upmove-dark .admin-input {
-  border-color: #3c4654;
-  background: #2a313c;
-  color: #f4f5f7;
-}
-
-html.upmove-dark .admin-btn-secondary {
-  background: #2a313c;
-  color: #f4f5f7;
-}
-
-html.upmove-dark .admin-btn-secondary:hover {
-  background: #343b46;
-}
-
-html.upmove-dark .admin-btn-danger:hover {
-  background: rgb(220 38 38 / 15%);
-}
-
 }
 
 html.upmove-dark .admin-avatar,
@@ -373,14 +378,32 @@ html.upmove-dark .bg-orange-soft {
   background: #382823;
 }
 
+html.upmove-dark .text-ink {
+  color: #f4f5f7;
+}
+
+html.upmove-dark .text-teal-text {
+  color: #7dd3c8;
+}
+
+html.upmove-dark .text-red-600,
+html.upmove-dark .hover\:text-red-600:hover {
+  color: #fca5a5;
+}
+
 html.upmove-dark .bg-teal-soft {
   background: #203a37;
 }
 
-html.upmove-dark .bg-red-50 {
-  background: rgb(220 38 38 / 15%);
+html.upmove-dark .bg-red-50,
+html.upmove-dark .hover\:bg-red-50:hover {
+  background: rgb(248 113 113 / 12%);
 }
 
 html.upmove-dark .bg-\[\#f4f6f8\] {
   background: #2a313c;
+}
+
+html.upmove-dark .border-\[\#ffd2c4\] {
+  border-color: #5a3a30;
 }

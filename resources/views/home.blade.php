@@ -14,7 +14,7 @@
     <header class="home-motion mb-4 flex flex-wrap items-start justify-between gap-3 sm:mb-5">
       <div class="min-w-0 flex-1" data-tour="home-xp">
         <p class="mb-0.5 text-sm font-medium text-muted">Welkom terug</p>
-        <h1 class="text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">
+        <h1 class="text-xl font-extrabold tracking-tight sm:text-2xl">
           Hé, {{ $user->full_name }}
         </h1>
         <p class="text-sm font-bold text-orange">Totaal: {{ (int) $user->xp }} XP</p>

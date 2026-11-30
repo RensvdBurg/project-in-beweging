@@ -421,6 +421,33 @@ html.upmove-dark .home-change-hint {
   font-weight: 800;
 }
 
+.leaderboard-category-indicator {
+  position: absolute;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  left: 0.375rem;
+  width: calc((100% - 1rem) / 2);
+  border-radius: 9999px;
+  background: #ff6b4a;
+  transition: transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  pointer-events: none;
+}
+
+.leaderboard-category-tabs[data-active-category="vrienden"] .leaderboard-category-indicator {
+  transform: translateX(calc(100% + 0.25rem));
+}
+
+.leaderboard-category-panels {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaderboard-category-indicator {
+    transition-duration: 0.01ms;
+  }
+}
+
 .leaderboard-podium {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

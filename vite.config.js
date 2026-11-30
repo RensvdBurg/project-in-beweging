@@ -17,6 +17,7 @@ export default defineConfig({
                 'resources/js/community.js',
                 'resources/js/learn.js',
                 'resources/js/friends.js',
+                'resources/js/leaderboard.js',
                 'resources/css/page-transition.css',
                 // Rondleiding voor nieuwe gebruikers (driver.js)
                 'resources/css/tour.css',

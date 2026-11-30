@@ -4,7 +4,7 @@
 @php
     // Terug naar waar je vandaan kwam: home (activiteit), de vriendenpagina of de ranglijst.
     [$backUrl, $backLabel] = match ($from) {
-        'home' => [route('home', ['screen' => 'home']).'#community-title', 'Terug naar activiteiten'],
+        'home' => [route('home', ['screen' => 'home']), 'Terug naar home'],
         'vrienden' => [route('friends.index'), 'Terug naar vrienden'],
         default => [route('home', ['screen' => 'ranglijst']), 'Terug naar ranglijst'],
     };

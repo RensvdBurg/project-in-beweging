@@ -19,7 +19,17 @@
         </h1>
         <p class="text-sm font-bold text-orange">Totaal: {{ (int) $user->xp }} XP</p>
       </div>
-      <div class="mb-4 flex shrink-0 justify-end">
+      <div class="mb-4 flex shrink-0 justify-end gap-2">
+        <a href="{{ route('profile.show', ['user' => $user, 'from' => 'home']) }}"
+          aria-label="Bekijk mijn profiel"
+          class="home-action inline-flex items-center gap-1.5 rounded-full bg-orange-soft px-3 py-2 text-xs font-bold text-orange transition hover:bg-orange-soft/80 active:scale-95">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8" />
+            <path d="M5 20c.5-3.1 3.2-5 7-5s6.5 1.9 7 5" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" />
+          </svg>
+          Profiel
+        </a>
         <a href="{{ route('activities.index') }}" data-tour="home-activiteiten"
           class="home-action rounded-full px-3 py-2 text-xs font-bold text-white hover:bg-[#e02e06] bg-[#ff6b4a] cursor-pointer">Activiteiten</a>
       </div>

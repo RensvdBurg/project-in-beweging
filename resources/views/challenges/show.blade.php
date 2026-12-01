@@ -4,7 +4,7 @@
 @section('title', $challenge->title.' | UpMove')
 
 @section('body')
-    <main class="mx-auto min-h-dvh w-full max-w-lg overflow-y-auto scroll-smooth px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))] motion-reduce:scroll-auto sm:px-6">
+    <main id="challenge-detail" class="mx-auto min-h-dvh w-full max-w-lg overflow-y-auto scroll-smooth px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))] motion-reduce:scroll-auto sm:px-6">
         <a href="{{ route('home', ['screen' => 'leren', 'transition' => 'back']) }}#challenge-list"
             class="mb-5 inline-flex items-center gap-2 py-2 text-sm font-bold text-muted transition hover:text-orange"
             aria-label="Terug naar alle challenges"

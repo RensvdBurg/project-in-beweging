@@ -24,7 +24,8 @@
       Er zijn nog geen challenges beschikbaar.
     </p>
   @else
-    <ul class="space-y-4" id="challenge-list">
+    <section id="challenge-carousel" aria-label="Challenges bladeren" tabindex="0">
+      <ul class="min-h-[44rem] space-y-4" id="challenge-list">
       @foreach ($challenges as $index => $challenge)
         <li data-search="{{ implode(' ', [$challenge->title, $challenge->description_extra, $challenge->difficulty]) }}">
           <a href="{{ route('challenges.show', $challenge) }}"
@@ -72,9 +73,14 @@
           </a>
         </li>
       @endforeach
-    </ul>
-    <p class="mt-4 rounded-[18px] bg-surface p-4 text-sm font-semibold text-muted shadow-card" id="challenge-search-empty" hidden>
-      Geen challenges gevonden. Probeer een andere zoekterm.
-    </p>
+      </ul>
+      <nav class="mt-5 flex items-center justify-center gap-2" id="challenge-pagination" aria-label="Challengepagina's" hidden>
+        <div id="challenge-page-dots"></div>
+        <span class="sr-only" id="challenge-page-status" aria-live="polite" aria-atomic="true"></span>
+      </nav>
+      <p class="mt-4 rounded-[18px] bg-surface p-4 text-sm font-semibold text-muted shadow-card" id="challenge-search-empty" hidden>
+        Geen challenges gevonden. Probeer een andere zoekterm.
+      </p>
+    </section>
   @endif
 </main>

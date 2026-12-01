@@ -23,6 +23,11 @@ class LearnTest extends TestCase
             ->assertSee('id="screen-leren"', false)
             ->assertSee('Leren &amp; Groeien', false)
             ->assertSee('id="challenge-search"', false)
+            ->assertSee('id="challenge-pagination"', false)
+            ->assertSee('min-h-[44rem] space-y-4', false)
+            ->assertSee('class="mt-5 flex items-center justify-center gap-2"', false)
+            ->assertSee('id="challenge-carousel"', false)
+            ->assertSee('id="challenge-page-status"', false)
             ->assertSee(route('challenges.show', $challenges->first()))
             ->assertSee(route('challenges.show', $challenges->last()));
 
@@ -57,6 +62,7 @@ class LearnTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('challenges.show', $challenge))
             ->assertOk()
+            ->assertSee('id="challenge-detail"', false)
             ->assertSee('Alle challenges')
             ->assertSee(route('home', ['screen' => 'leren', 'transition' => 'back']))
             ->assertSeeInOrder([$challenge->title, $challenge->difficulty, $challenge->kcal_burned.' kcal', $challenge->xp_reward.' XP', 'Over deze challenge', 'Uitgebreide uitleg over deze challenge.']);

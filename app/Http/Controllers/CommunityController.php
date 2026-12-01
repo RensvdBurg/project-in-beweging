@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -35,6 +36,7 @@ class CommunityController extends Controller
         return view('community.index', [
             'activities' => $activities,
             'openComments' => (int) session('open_comments', 0),
+            'openReply' => (int) session('open_reply', 0),
             'commentError' => session('comment_error', ''),
         ]);
     }
@@ -56,37 +58,71 @@ class CommunityController extends Controller
 
     public function comment(Request $request, Activity $activity): RedirectResponse|JsonResponse
     {
+        $requestedParentId = $request->input('parent_id');
+        $openReply = filter_var($requestedParentId, FILTER_VALIDATE_INT);
+        $openReply = $openReply === false || $openReply < 1 ? 0 : $openReply;
+
         $validator = Validator::make(
-            ['body' => trim((string) $request->input('body', ''))],
-            ['body' => ['required', 'string', 'max:1000']],
+            [
+                'body' => trim((string) $request->input('body', '')),
+                'parent_id' => $requestedParentId,
+            ],
+            [
+                'body' => ['required', 'string', 'max:1000'],
+                'parent_id' => [
+                    'nullable',
+                    'integer',
+                    'min:1',
+                    Rule::exists('activity_comments', 'id')
+                        ->where(fn ($query) => $query->where('activity_id', $activity->id)->whereNull('parent_id')),
+                ],
+            ],
             [
                 'body.max' => 'Een reactie mag maximaal 1000 tekens bevatten.',
                 'body.*' => 'Schrijf eerst een reactie.',
+                'parent_id.*' => 'Deze reactie kan niet worden beantwoord.',
             ],
         );
 
         if ($validator->fails()) {
-            $error = $validator->errors()->first('body');
+            $error = $validator->errors()->first();
+            $isReply = $openReply > 0
+                && $activity->comments()->whereNull('parent_id')->whereKey($openReply)->exists();
+            $replyId = $isReply ? $openReply : 0;
 
             if ($request->expectsJson()) {
-                return $this->cardResponse($request, $activity, true, $error, 422);
+                return $this->cardResponse($request, $activity, ! $isReply, $error, 422, $replyId);
             }
 
             return $this->backToActivity($activity->id)
-                ->withInput($request->only('body'))
-                ->with(['open_comments' => $activity->id, 'comment_error' => $error]);
+                ->withInput($request->only('body', 'parent_id'))
+                ->with([
+                    'open_comments' => $isReply ? 0 : $activity->id,
+                    'open_reply' => $replyId,
+                    'comment_error' => $error,
+                ]);
+        }
+
+        $parentId = isset($validator->validated()['parent_id']) ? (int) $validator->validated()['parent_id'] : null;
+
+        if ($parentId !== null) {
+            $activity->comments()->whereNull('parent_id')->findOrFail($parentId);
         }
 
         $activity->comments()->create([
             'user_id' => $request->user()->id,
             'body' => $validator->validated()['body'],
+            'parent_id' => $parentId,
         ]);
 
         if ($request->expectsJson()) {
-            return $this->cardResponse($request, $activity, true);
+            return $this->cardResponse($request, $activity, $parentId === null, openReply: $parentId ?? 0);
         }
 
-        return $this->backToActivity($activity->id)->with('open_comments', $activity->id);
+        return $this->backToActivity($activity->id)->with([
+            'open_comments' => $parentId === null ? $activity->id : 0,
+            'open_reply' => $parentId ?? 0,
+        ]);
     }
 
     /**
@@ -97,30 +133,35 @@ class CommunityController extends Controller
         abort_unless($comment->user_id === $request->user()->id, 403, 'Je kunt alleen je eigen reacties verwijderen.');
 
         $activity = $comment->activity;
+        $parentId = $comment->parent_id;
         $comment->delete();
 
         if ($request->expectsJson()) {
-            return $this->cardResponse($request, $activity, true);
+            return $this->cardResponse($request, $activity, $parentId === null, openReply: $parentId ?? 0);
         }
 
-        return $this->backToActivity($activity->id)->with('open_comments', $activity->id);
+        return $this->backToActivity($activity->id)->with([
+            'open_comments' => $parentId === null ? $activity->id : 0,
+            'open_reply' => $parentId ?? 0,
+        ]);
     }
 
     /**
      * Zonder herladen (fetch vanuit resources/js/community.js): de bijgewerkte kaart als HTML,
      * zodat het script die op dezelfde plek kan vervangen.
      */
-    private function cardResponse(Request $request, Activity $activity, bool $openComments, string $commentError = '', int $status = 200): JsonResponse
+    private function cardResponse(Request $request, Activity $activity, bool $openComments, string $commentError = '', int $status = 200, int $openReply = 0): JsonResponse
     {
         /** @var User $viewer */
         $viewer = $request->user();
         $activity = Activity::query()->forFeed($viewer)->findOrFail($activity->id);
 
         $html = Blade::render(
-            '<x-community-card :activity="$activity" :open-comments="$openComments" :comment-error="$commentError" :profile-from="$profileFrom" />',
+            '<x-community-card :activity="$activity" :open-comments="$openComments" :comment-error="$commentError" :open-reply="$openReply" :profile-from="$profileFrom" />',
             [
                 'activity' => $activity,
                 'openComments' => $openComments ? $activity->id : 0,
+                'openReply' => $openReply,
                 'commentError' => $commentError,
                 'profileFrom' => in_array($request->input('profile_from'), ['ranglijst', 'vrienden'], true) ? $request->input('profile_from') : 'home',
             ],

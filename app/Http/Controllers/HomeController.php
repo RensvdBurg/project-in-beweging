@@ -43,6 +43,7 @@ class HomeController extends Controller
             'communityActivities' => Activity::query()->forFeed($user)->limit(self::FEED_SIZE)->get(),
             'communityActivityCount' => Activity::query()->count(),
             'openComments' => (int) session('open_comments', 0),
+            'openReply' => (int) session('open_reply', 0),
             'commentError' => session('comment_error', ''),
             // Ranglijst: top 10 en de eigen positie (die kan buiten de top 10 vallen).
             'rankings' => User::query()->leaderboard()->limit(self::TOP)->get(),

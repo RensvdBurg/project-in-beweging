@@ -114,8 +114,9 @@ Een gast die `/` opent, gaat naar `/login`; een ingelogde gebruiker die `/login`
 | timestamps | |
 
 ### `activity_comments` en `activity_likes`
-Reacties (`activity_id`, `user_id`, `body` max. 1000, timestamps) en likes (PK `activity_id` + `user_id`,
-timestamps), beide met cascade delete. Overgenomen uit de oude MySQL-database; er is nog geen UI voor.
+Reacties (`activity_id`, `user_id`, optioneel `parent_id` naar een reactie, `body` max. 1000, timestamps) en
+likes (PK `activity_id` + `user_id`, timestamps), beide met cascade delete. Replies zijn één niveau diep en
+verdwijnen mee als de bovenliggende reactie wordt verwijderd.
 
 ### `audit_logs`
 Logboek voor het admin-dashboard: `user_id` (FK → users, wordt `null` als het account verdwijnt), `action`
@@ -146,7 +147,10 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
 - Bij **meer dan 5** activiteiten verschijnt de link naar `/community` (`community.index`), 5 per pagina.
 - `POST /activiteiten/{activity}/like` (`activities.like`) zet een like aan/uit (`activity_likes`).
 - `POST /activiteiten/{activity}/reacties` (`activities.comment`) plaatst een reactie (max. 1000 tekens).
-  Het reactiepaneel klapt open via `resources/js/community.js`; na plaatsen blijft het open.
+  Een optionele `parent_id` maakt er een reply op een reactie van. Replies zijn één niveau diep en verschijnen
+  onder de bovenliggende reactie. De knop **Beantwoorden** opent een klein replyveld met een slide-animatie.
+  De kaart toont standaard de twee nieuwste reacties; **Zie meer** toont de rest in een scrollbare lijst.
+  De reactie- en replyvelden klappen open via `resources/js/community.js`.
 - `DELETE /reacties/{comment}` (`comments.destroy`) verwijdert een reactie; alleen de schrijver (anders 403).
   Het kruisje rechts naast een reactie is alleen zichtbaar voor de schrijver.
 - Alle drie sturen terug naar dezelfde pagina, bij de card (`#activiteit-{id}`).

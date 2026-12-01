@@ -360,31 +360,4 @@
   });
 })();
 
-/*
- * Slide-overgang (resources/css/learn-page-transition.css) alleen bij links met
- * data-learn-transition: een challenge openen, "Wat is dit?" en "Alle challenges".
- *
- * Home laat de overgang altijd toe (zodat hij ook werkt als je Leren via de
- * navbar opent zonder herladen); bij alle andere navigaties vanaf deze pagina,
- * zoals het versturen van een formulier, wordt hij overgeslagen.
- */
-(() => {
-  let learnNavigation = false;
-
-  document.addEventListener('click', (event) => {
-    learnNavigation = event.target.closest('a[data-learn-transition]') !== null;
-  }, true);
-
-  window.addEventListener('pageswap', (event) => {
-    if (event.viewTransition && !learnNavigation) {
-      event.viewTransition.skipTransition();
-    }
-
-    learnNavigation = false;
-  });
-
-  // Terug via de browser (pagina uit de cache): opnieuw beginnen.
-  window.addEventListener('pageshow', () => {
-    learnNavigation = false;
-  });
-})();
+// De slide-overgang tussen pagina's staat nu voor de hele site in public/js/page-transitions.js.

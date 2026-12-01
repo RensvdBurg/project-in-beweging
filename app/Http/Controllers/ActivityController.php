@@ -3,18 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\Activity;
-use App\Services\Api\ApiException;
-use App\Services\Api\UpMoveApi;
+use App\Models\AuditLog;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Eigen activiteiten. Ophalen en plaatsen gaat via de API; de afbeelding gaat als
- * bestand mee en wordt op de server bewaard.
+ * Eigen activiteiten: plaatsen (met optionele afbeelding) en bekijken.
  */
 class ActivityController extends Controller
 {
@@ -33,19 +34,16 @@ class ActivityController extends Controller
         'image/heic' => 'heic',
     ];
 
-    public function __construct(private readonly UpMoveApi $api) {}
-
     /**
      * Formulier om een activiteit toe te voegen + overzicht van de laatste vijf.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $latest = $this->api->myActivities(1, self::PER_PAGE);
+        $latest = $this->mine($request->user())->paginate(self::PER_PAGE, page: 1);
 
         return view('activities.index', [
             'activities' => $latest->getCollection(),
             'activityCount' => $latest->total(),
-            'isNative' => $this->runningInNativeApp(),
             'statusMessage' => session('status_message', ''),
             'statusType' => session('status_type', 'success'),
         ]);
@@ -57,7 +55,7 @@ class ActivityController extends Controller
      */
     public function all(Request $request): View|RedirectResponse
     {
-        $activities = $this->api->myActivities(max(1, $request->integer('page', 1)), self::PER_PAGE);
+        $activities = $this->mine($request->user())->paginate(self::PER_PAGE);
 
         if ($activities->total() <= self::PER_PAGE) {
             return redirect()->route('activities.index');
@@ -72,62 +70,54 @@ class ActivityController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        // De afbeelding controleren we hier al, zodat een te groot bestand niet eerst naar de server gaat.
         $validator = Validator::make($request->all(), [
+            'title' => ['required', 'string', 'max:150'],
+            'description' => ['required', 'string', 'max:2000'],
             'image' => ['nullable', 'file', 'mimetypes:'.implode(',', array_keys(self::IMAGE_MIME_TYPES)), 'max:'.self::MAX_IMAGE_KILOBYTES],
-            'native_image_path' => ['nullable', 'string'],
         ], [
+            'title.required' => 'Vul een titel in.',
+            'title.max' => 'De titel mag maximaal 150 tekens bevatten.',
+            'description.required' => 'Vul een beschrijving in.',
+            'description.max' => 'De beschrijving mag maximaal 2000 tekens bevatten.',
             'image.uploaded' => 'De afbeelding kon niet worden geüpload. Kies een kleinere afbeelding.',
             'image.max' => 'De afbeelding mag maximaal 10 MB groot zijn.',
             'image.*' => 'Kies een afbeelding (JPG, PNG, WebP, GIF of HEIC).',
         ]);
 
         if ($validator->fails()) {
-            return $this->backWithError($request, $validator->errors()->first());
+            return redirect()->route('activities.index')
+                ->withInput($request->only('title', 'description'))
+                ->with(['status_message' => $validator->errors()->first(), 'status_type' => 'error']);
         }
 
-        $image = null;
+        /** @var User $user */
+        $user = $request->user();
+        $imagePath = null;
 
         if ($request->hasFile('image')) {
             $file = $request->file('image');
-            $image = ['path' => (string) $file->getRealPath(), 'name' => $file->getClientOriginalName() ?: 'afbeelding.jpg'];
-        } elseif ($request->filled('native_image_path')) {
-            $image = $this->resolveNativeImage((string) $request->input('native_image_path'));
-
-            if ($image === null) {
-                return $this->backWithError($request, 'De gekozen afbeelding kon niet worden gelezen. Kies een andere afbeelding.');
-            }
+            $extension = self::IMAGE_MIME_TYPES[$file->getMimeType()] ?? 'jpg';
+            $imagePath = $file->storeAs("activities/{$user->id}", Str::uuid().'.'.$extension, Activity::IMAGE_DISK);
         }
 
-        try {
-            $message = $this->api->storeActivity(
-                trim((string) $request->input('title', '')),
-                trim((string) $request->input('description', '')),
-                $image,
-            );
-        } catch (ApiException $exception) {
-            if ($exception->isUnauthenticated() || $exception->isConnectionError()) {
-                throw $exception;
-            }
+        $activity = $user->activities()->create([
+            'title' => trim((string) $request->input('title')),
+            'description' => trim((string) $request->input('description')),
+            'image_path' => $imagePath ?: null,
+        ]);
 
-            return $this->backWithError($request, $exception->firstError());
-        } finally {
-            // De camera-plugin ruimt zijn kopie niet zelf op.
-            if ($image !== null && $request->filled('native_image_path') && ! $request->hasFile('image')) {
-                @unlink($image['path']);
-            }
-        }
+        AuditLog::record('activity_created', "{$user->username} heeft de activiteit \"{$activity->title}\" geplaatst.", $user);
 
         return redirect()->route('activities.index')->with([
-            'status_message' => $message,
+            'status_message' => 'Je activiteit is toegevoegd.',
             'status_type' => 'success',
         ]);
     }
 
     /**
      * Serveert de afbeelding van een activiteit via een ondertekende URL
-     * (zie Activity::imageUrl()). Draait op de server, zonder sessie-middleware,
-     * dus zonder route model binding: we zoeken alleen het pad op.
+     * (zie Activity::imageUrl()). Zonder sessie-middleware, dus zonder route
+     * model binding: we zoeken alleen het pad op.
      */
     public function image(int $activity): StreamedResponse
     {
@@ -141,48 +131,11 @@ class ActivityController extends Controller
         ]);
     }
 
-    private function backWithError(Request $request, string $message): RedirectResponse
-    {
-        return redirect()->route('activities.index')
-            ->withInput($request->only('title', 'description'))
-            ->with(['status_message' => $message, 'status_type' => 'error']);
-    }
-
     /**
-     * Controleert een pad dat de galerijkiezer van de NativePHP-camera-plugin teruggaf.
-     *
-     * Het pad komt uit de browser en is dus niet te vertrouwen: we accepteren het
-     * alleen in de native app, alleen uit de map "Gallery" van de plugin, alleen
-     * bestanden met de naam die de plugin zelf geeft, en alleen echte afbeeldingen.
-     *
-     * @return array{path: string, name: string}|null
+     * @return Builder<Activity>
      */
-    private function resolveNativeImage(string $path): ?array
+    private function mine(User $user)
     {
-        if (! $this->runningInNativeApp()) {
-            return null;
-        }
-
-        $realPath = realpath($path);
-
-        if (
-            $realPath === false
-            || ! is_file($realPath)
-            || basename(dirname($realPath)) !== 'Gallery'
-            || ! str_starts_with(basename($realPath), 'gallery_selected_')
-            || filesize($realPath) > self::MAX_IMAGE_KILOBYTES * 1024
-        ) {
-            return null;
-        }
-
-        $mimeType = (new \finfo(FILEINFO_MIME_TYPE))->file($realPath);
-        $extension = self::IMAGE_MIME_TYPES[$mimeType] ?? null;
-
-        return $extension !== null ? ['path' => $realPath, 'name' => 'afbeelding.'.$extension] : null;
-    }
-
-    private function runningInNativeApp(): bool
-    {
-        return (bool) config('nativephp-internal.running', false);
+        return Activity::query()->whereBelongsTo($user)->forFeed($user);
     }
 }

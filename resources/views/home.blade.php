@@ -1,4 +1,4 @@
-@extends('layouts.app', ['scripts' => ['resources/css/learn-page-transition.css', 'resources/js/home.js', 'resources/js/community.js', 'resources/js/learn.js', 'resources/js/footer-nav.js']])
+@extends('layouts.app', ['scripts' => ['resources/js/home.js', 'resources/js/community.js', 'resources/js/learn.js', 'resources/js/footer-nav.js', 'resources/js/leaderboard.js']])
 
 @section('title', 'Home | UpMove')
 
@@ -12,20 +12,61 @@
     id="screen-home">
 
     <header class="home-motion mb-4 flex flex-wrap items-start justify-between gap-3 sm:mb-5">
-      <div class="min-w-0 flex-1">
+      <div class="min-w-0 flex-1" data-tour="home-xp">
         <p class="mb-0.5 text-sm font-medium text-muted">Welkom terug</p>
-        <h1 class="text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">
+        <h1 class="text-xl font-extrabold tracking-tight sm:text-2xl">
           Hé, {{ $user->full_name }}
         </h1>
         <p class="text-sm font-bold text-orange">Totaal: {{ (int) $user->xp }} XP</p>
       </div>
-      <div class="mb-4 flex shrink-0 justify-end">
-        <a href="{{ route('activities.index') }}"
-          class="home-action rounded-full px-3 py-2 text-xs font-bold text-white hover:bg-[#e02e06] bg-[#ff6b4a] cursor-pointer">Activiteiten</a>
+      <div class="mb-4 flex shrink-0 justify-end gap-2">
+        <a href="{{ route('profile.show', ['user' => $user, 'from' => 'home']) }}"
+          aria-label="Bekijk mijn profiel"
+          class="home-action inline-flex items-center gap-1.5 rounded-full bg-orange-soft px-3 py-2 text-xs font-bold text-orange transition hover:bg-orange-soft/80 active:scale-95">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8" />
+            <path d="M5 20c.5-3.1 3.2-5 7-5s6.5 1.9 7 5" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" />
+          </svg>
+          Profiel
+        </a>
+        <a href="{{ route('activities.index') }}" data-tour="home-activiteiten"
+          class="home-action inline-flex items-center gap-1.5 rounded-full bg-orange-soft px-3 py-2 text-xs font-bold text-orange transition hover:bg-orange-soft/80 active:scale-95">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Activiteiten
+        </a>
       </div>
     </header>
 
-    <div id="alert-card"
+    {{-- Mededelingen van beheerders (admin-dashboard → Mededelingen). Wegklikken onthoudt home.js per mededeling. --}}
+    @foreach ($announcements as $announcement)
+      <section
+        class="announcement-card home-motion mb-4 flex w-full items-start gap-3 rounded-[18px] border-[1.5px] p-3.5 text-left sm:p-4"
+        data-announcement="{{ $announcement->id }}-{{ $announcement->updated_at?->timestamp }}"
+        aria-label="Mededeling{{ $announcement->title ? ': '.$announcement->title : '' }}">
+        <span class="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl bg-orange text-white" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Zm12-1.5a4 4 0 0 1 0 7M18.5 6a7.5 7.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <strong class="text-[15px] font-bold tracking-tight">{{ $announcement->title ?: 'Mededeling' }}</strong>
+          <span class="announcement-message whitespace-pre-line text-[13px] leading-snug">{{ $announcement->message }}</span>
+        </span>
+        <button type="button"
+          class="home-action grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-orange transition hover:bg-orange-soft active:scale-95"
+          data-dismiss-announcement
+          aria-label="Mededeling sluiten" title="Sluiten">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </section>
+    @endforeach
+
+    <div id="alert-card" data-tour="home-melding"
       data-user-id="{{ $user->id }}"
       data-frequency="{{ $reminderMinutes }}"
       class="alert-card home-motion mb-4 flex w-full items-center gap-3 rounded-[18px] border-[1.5px] border-alert-border bg-alert-bg p-3.5 text-left sm:p-4"
@@ -77,7 +118,7 @@
       </div>
 
       @if ($selectedChallenge !== null)
-        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2" data-tour="home-opdracht">
 
           <div class="flex flex-col items-center gap-1 text-center">
             <span class="text-l font-extrabold tracking-tight sm:text-[22px]">
@@ -102,7 +143,7 @@
       <div class="my-4 h-px bg-[#e6e8ec]" aria-hidden="true"></div>
 
       @if ($selectedChallenge !== null)
-        <form method="post" action="{{ route('challenges.complete') }}" class="space-y-3">
+        <form method="post" action="{{ route('challenges.complete') }}" class="space-y-3" data-tour="home-voltooien">
           @csrf
           {{-- Na voltooien blijft "Lekker bezig!" staan tot er een nieuwe opdracht is (staat in de database) --}}
           @if ($challengeCompleted)
@@ -121,9 +162,8 @@
           @endif
           {{-- Uitleg over de opdracht van nu (beschrijvingspagina, met slide-overgang) --}}
           <a
-            href="{{ route('challenges.show', $selectedChallenge) }}"
-            class="home-action block w-full rounded-xl border border-teal px-4 py-3 text-center text-sm font-extrabold text-teal transition hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-            data-learn-transition>
+            href="{{ route('challenges.show', ['challenge' => $selectedChallenge, 'from' => 'home']) }}"
+            class="home-action block w-full rounded-xl border border-teal px-4 py-3 text-center text-sm font-extrabold text-teal transition hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
             Wat is dit?
           </a>
           @if ($challengeCompletionNotice !== '')
@@ -148,7 +188,7 @@
     </section>
 
 
-    <section class="home-motion home-card-interactive mb-5 flex items-center gap-3 rounded-[18px] border-2 border-teal bg-surface p-3 sm:p-3.5">
+    <section class="home-motion home-card-interactive mb-5 flex items-center gap-3 rounded-[18px] border-2 border-teal bg-surface p-3 sm:p-3.5" data-tour="home-timer">
 
       <div class="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl bg-teal-soft" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -171,7 +211,7 @@
 
     <section class="home-motion">
       <h2 class="mb-3 text-lg font-extrabold tracking-tight">Klaar voor de volgende opdracht?</h2>
-      <form method="post" action="{{ route('challenges.next') }}" class="rounded-[20px] bg-orange-soft p-4 sm:p-[18px]">
+      <form method="post" action="{{ route('challenges.next') }}" class="rounded-[20px] bg-orange-soft p-4 sm:p-[18px]" data-tour="home-wisselen">
         @csrf
         <div class="flex items-center gap-3">
           <div class="min-w-0 flex-1">
@@ -200,7 +240,7 @@
     {{-- Samen in beweging: activiteiten van alle gebruikers --}}
     <section class="home-motion mt-7" id="activity-feed" aria-labelledby="community-title">
       <p class="text-base font-extrabold text-orange">Samen in beweging</p>
-      <h2 id="community-title" class="text-xl font-extrabold tracking-tight">Activiteiten van iedereen</h2>
+      <h2 id="community-title" class="text-xl font-extrabold tracking-tight" data-tour="home-community">Activiteiten van iedereen</h2>
       <p class="mb-4 text-[13px] leading-snug text-[#6a707a]">Bekijk wat de UpMove-community allemaal heeft gedaan.</p>
 
       @if ($communityActivities->isEmpty())

@@ -9,7 +9,8 @@
                 <a
                     href="{{ route('home') }}"
                     class="settings-card absolute left-0 grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm transition hover:bg-[#f4f6f8] active:scale-95 focus-visible:outline-2 focus-visible:outline-orange"
-                    aria-label="Terug naar home">
+                    aria-label="Terug naar home"
+                    data-transition="back">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
@@ -17,7 +18,7 @@
                 <h1 class="text-[17px] font-extrabold tracking-tight">Samen in beweging</h1>
             </header>
 
-            <p class="settings-description mb-3 px-0.5 text-[11px] font-semibold text-[#656c77]">
+            <p class="settings-description mb-3 px-0.5 text-[11px] font-semibold text-[#656c77]" data-tour="community-aantal">
                 @if ($activities->firstItem() === $activities->lastItem())
                     {{ $activities->firstItem() }} van {{ $activities->total() }} activiteiten
                 @else
@@ -32,7 +33,7 @@
             </div>
 
             @if ($activities->hasPages())
-                <nav class="mt-5 flex items-center justify-between gap-3" aria-label="Paginering">
+                <nav class="mt-5 flex items-center justify-between gap-3" aria-label="Paginering" data-tour="paginering">
                     @if ($activities->onFirstPage())
                         <span class="settings-button rounded-xl bg-[#f4f6f8] px-4 py-2.5 text-[12px] font-bold opacity-40" aria-disabled="true">Vorige</span>
                     @else

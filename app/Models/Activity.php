@@ -23,7 +23,7 @@ class Activity extends Model
     /**
      * Afbeeldingen staan op de "public"-schijf (storage/app/public) en worden
      * via een eigen route geserveerd, zodat het ook zonder `storage:link`
-     * werkt (in de browser én in de NativePHP-app).
+     * werkt.
      */
     public const IMAGE_DISK = 'public';
 
@@ -62,36 +62,22 @@ class Activity extends Model
     #[Scope]
     protected function forFeed(Builder $query, User $viewer): void
     {
-        $query->with(['user:id,username', 'comments' => fn ($q) => $q->oldest()->oldest('id')->with('user:id,username')])
+        $query->with(['user:id,username,full_name', 'comments' => fn ($q) => $q->oldest()->oldest('id')->with('user:id,username,full_name')])
             ->withCount(['likes', 'comments'])
             ->withExists(['likes as liked_by_viewer' => fn ($q) => $q->where('users.id', $viewer->id)])
             ->latest()
             ->latest('id');
     }
 
-    /**
-     * In de app komt een activiteit uit de API: de afbeelding staat dan op de server.
-     */
-    private ?string $remoteImageUrl = null;
-
-    public function setRemoteImageUrl(?string $url): void
-    {
-        $this->remoteImageUrl = $url;
-    }
-
     public function imageUrl(): ?string
     {
-        if ($this->remoteImageUrl !== null) {
-            return $this->remoteImageUrl;
-        }
-
         if ($this->image_path === null) {
             return null;
         }
 
-        // Browser: direct het statische bestand via de storage-link, zonder PHP-request.
-        // De NativePHP-app serveert geen bestanden buiten public/, dus daar via de route.
-        if (! config('nativephp-internal.running', false) && is_dir(public_path('storage'))) {
+        // Met `php artisan storage:link`: direct het statische bestand, zonder PHP-request.
+        // Zonder die link via de ondertekende route (ActivityController::image).
+        if (is_dir(public_path('storage'))) {
             return asset('storage/'.$this->image_path);
         }
 

@@ -3,27 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Models\Activity;
-use App\Services\Api\ApiException;
-use App\Services\Api\UpMoveApi;
+use App\Models\ActivityComment;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
 /**
- * "Samen in beweging": activiteiten van alle gebruikers, met likes en reacties (via de API).
+ * "Samen in beweging": activiteiten van alle gebruikers, met likes en reacties.
  * De eerste vijf staan op home; bij meer dan vijf is er een eigen pagina.
  */
 class CommunityController extends Controller
 {
     public const PER_PAGE = 5;
 
-    public function __construct(private readonly UpMoveApi $api) {}
-
     public function index(Request $request): View|RedirectResponse
     {
-        $activities = $this->api->feed(max(1, $request->integer('page', 1)), self::PER_PAGE);
+        $activities = Activity::query()->forFeed($request->user())->paginate(self::PER_PAGE);
 
         if ($activities->total() <= self::PER_PAGE) {
             return redirect()->route('home');
@@ -43,60 +42,62 @@ class CommunityController extends Controller
     /**
      * Like aan- of uitzetten.
      */
-    public function like(Request $request, int $activity): RedirectResponse|JsonResponse
+    public function like(Request $request, Activity $activity): RedirectResponse|JsonResponse
     {
-        $updated = $this->api->toggleLike($activity);
+        $activity->likes()->toggle($request->user()->id);
 
         if ($request->expectsJson()) {
             // Stond het reactiepaneel open? Dan blijft het open na het vernieuwen van de kaart.
-            return $this->cardResponse($request, $updated, $request->boolean('open_comments'));
+            return $this->cardResponse($request, $activity, $request->boolean('open_comments'));
         }
 
-        return $this->backToActivity($activity);
+        return $this->backToActivity($activity->id);
     }
 
-    public function comment(Request $request, int $activity): RedirectResponse|JsonResponse
+    public function comment(Request $request, Activity $activity): RedirectResponse|JsonResponse
     {
-        $body = trim((string) $request->input('body', ''));
+        $validator = Validator::make(
+            ['body' => trim((string) $request->input('body', ''))],
+            ['body' => ['required', 'string', 'max:1000']],
+            [
+                'body.max' => 'Een reactie mag maximaal 1000 tekens bevatten.',
+                'body.*' => 'Schrijf eerst een reactie.',
+            ],
+        );
 
-        try {
-            $updated = $this->api->comment($activity, $body);
-        } catch (ApiException $exception) {
-            if (! $exception->isValidationError()) {
-                throw $exception;
-            }
-
-            $error = $exception->firstError('body') ?: 'Schrijf eerst een reactie.';
+        if ($validator->fails()) {
+            $error = $validator->errors()->first('body');
 
             if ($request->expectsJson()) {
-                return $this->cardResponse($request, $this->api->activity($activity), true, $error, 422);
+                return $this->cardResponse($request, $activity, true, $error, 422);
             }
 
-            return $this->backToActivity($activity)
+            return $this->backToActivity($activity->id)
                 ->withInput($request->only('body'))
-                ->with(['open_comments' => $activity, 'comment_error' => $error]);
+                ->with(['open_comments' => $activity->id, 'comment_error' => $error]);
         }
+
+        $activity->comments()->create([
+            'user_id' => $request->user()->id,
+            'body' => $validator->validated()['body'],
+        ]);
 
         if ($request->expectsJson()) {
-            return $this->cardResponse($request, $updated, true);
+            return $this->cardResponse($request, $activity, true);
         }
 
-        return $this->backToActivity($activity)->with('open_comments', $activity);
+        return $this->backToActivity($activity->id)->with('open_comments', $activity->id);
     }
 
     /**
-     * Verwijdert een reactie; alleen de schrijver mag dat (de server controleert het).
+     * Verwijdert een reactie; alleen de schrijver mag dat.
      */
-    public function destroyComment(Request $request, int $comment): RedirectResponse|JsonResponse
+    public function destroyComment(Request $request, ActivityComment $comment): RedirectResponse|JsonResponse
     {
-        try {
-            $activity = $this->api->deleteComment($comment);
-        } catch (ApiException $exception) {
-            abort_if($exception->status === 403, 403, $exception->getMessage());
-            abort_if($exception->status === 404, 404);
+        abort_unless($comment->user_id === $request->user()->id, 403, 'Je kunt alleen je eigen reacties verwijderen.');
 
-            throw $exception;
-        }
+        $activity = $comment->activity;
+        $comment->delete();
 
         if ($request->expectsJson()) {
             return $this->cardResponse($request, $activity, true);
@@ -111,13 +112,17 @@ class CommunityController extends Controller
      */
     private function cardResponse(Request $request, Activity $activity, bool $openComments, string $commentError = '', int $status = 200): JsonResponse
     {
+        /** @var User $viewer */
+        $viewer = $request->user();
+        $activity = Activity::query()->forFeed($viewer)->findOrFail($activity->id);
+
         $html = Blade::render(
             '<x-community-card :activity="$activity" :open-comments="$openComments" :comment-error="$commentError" :profile-from="$profileFrom" />',
             [
                 'activity' => $activity,
                 'openComments' => $openComments ? $activity->id : 0,
                 'commentError' => $commentError,
-                'profileFrom' => $request->input('profile_from') === 'ranglijst' ? 'ranglijst' : 'home',
+                'profileFrom' => in_array($request->input('profile_from'), ['ranglijst', 'vrienden'], true) ? $request->input('profile_from') : 'home',
             ],
         );
 

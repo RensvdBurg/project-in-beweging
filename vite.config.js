@@ -1,8 +1,7 @@
 import { defineConfig } from 'vite';
-import laravel from 'laravel-vite-plugin';
+import laravel, { refreshPaths } from 'laravel-vite-plugin';
 import { google } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
-import { nativephpMobile, nativephpHotFile } from './vendor/nativephp/mobile/resources/js/vite-plugin.js';
 
 export default defineConfig({
     plugins: [
@@ -17,13 +16,19 @@ export default defineConfig({
                 'resources/js/activities.js',
                 'resources/js/community.js',
                 'resources/js/learn.js',
-                'resources/css/learn-page-transition.css',
-                'resources/js/admin/admin.js',
+                'resources/js/friends.js',
+                'resources/js/leaderboard.js',
+                'resources/css/page-transition.css',
+                // Rondleiding voor nieuwe gebruikers (driver.js)
+                'resources/css/tour.css',
+                'resources/js/tour.js',
+                // Admin-dashboard (alles in de map admin/)
+                'admin/resources/css/admin.css',
+                'admin/resources/js/admin.js',
             ],
-            refresh: true,
-            hotFile: nativephpHotFile(),
+            refresh: [...refreshPaths, 'admin/**'],
             // Montserrat wordt bij het bouwen gedownload en lokaal meegebundeld,
-            // zodat de app ook zonder internet het juiste lettertype toont.
+            // zodat de site geen externe lettertype-CDN nodig heeft.
             fonts: [
                 google('Montserrat', {
                     weights: [400, 500, 600, 700],
@@ -32,7 +37,6 @@ export default defineConfig({
             ],
         }),
         tailwindcss(),
-        nativephpMobile(),
     ],
     server: {
         watch: {

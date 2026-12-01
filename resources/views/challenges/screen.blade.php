@@ -11,7 +11,7 @@
     <p class="mt-1 text-sm text-muted">Kies een challenge en ontdek wat je kunt doen.</p>
     @if ($challenges->isNotEmpty())
       <label class="sr-only" for="challenge-search">Zoek een challenge</label>
-      <div class="relative mt-4">
+      <div class="relative mt-4" data-tour="leren-zoeken">
         <input id="challenge-search" type="search" autocomplete="off"
           placeholder="Zoek een challenge..."
           class="w-full rounded-[18px] border border-[#eceef2] bg-surface px-4 py-3 text-left text-sm font-medium shadow-card outline-none transition placeholder:text-muted focus-visible:border-orange focus-visible:ring-2 focus-visible:ring-orange/30">
@@ -27,10 +27,9 @@
     <section id="challenge-carousel" aria-label="Challenges bladeren" tabindex="0">
       <ul class="min-h-[44rem] space-y-4" id="challenge-list">
       @foreach ($challenges as $index => $challenge)
-        <li data-search="{{ implode(' ', [$challenge->title, $challenge->description_extra, $challenge->difficulty]) }}">
+        <li data-search="{{ implode(' ', [$challenge->title, $challenge->description_extra, $challenge->difficulty]) }}" @if ($index === 0) data-tour="leren-challenge" @endif>
           <a href="{{ route('challenges.show', $challenge) }}"
-            class="flex items-center gap-4 rounded-[20px] bg-surface p-3 shadow-card transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
-            data-learn-transition>
+            class="flex items-center gap-4 rounded-[20px] bg-surface p-3 shadow-card transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange">
             @if (! empty($challenge->img))
               <img src="{{ $challenge->imageUrl(320) }}"
                 alt=""

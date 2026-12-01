@@ -3,86 +3,68 @@
 Jongeren die leren voor een zittend beroep, zoals programmeren, lopen risico op gezondheidsproblemen door
 langdurig zitten. UpMove stimuleert gezonde gewoontes door leerdoelen te combineren met korte beweegpauzes.
 
-Gebouwd met **Laravel 13**, **Tailwind CSS 4** en **NativePHP Mobile 4** (iOS + Android). Alle gegevens staan
-in **MySQL** op de server; de app haalt ze via de API (`docs/08-api.md`).
+Gebouwd met **Laravel 13** en **Tailwind CSS 4**. Het is (voorlopig) een website: alle gegevens staan in
+**MySQL** (XAMPP) en de pagina's lezen en schrijven die rechtstreeks. Een mobiele app en een API komen later.
 
-## Installeren
+## Nodig
 
-1. Start MySQL (XAMPP Control Panel) en maak een lege database `upmove` aan
-   (`utf8mb4_unicode_ci`, bijv. in phpMyAdmin). Voor de tests ook `upmove_testing`.
-2. Zorg dat PHP `pdo_mysql` laadt: haal in je `php.ini` de `;` weg voor `extension=pdo_mysql`.
-3. Daarna:
+- **XAMPP** (alleen voor MySQL)
+- **Laravel Herd** (PHP + webserver)
+- **Composer** en **Node.js/npm**
+
+## Installeren (eenmalig)
+
+1. XAMPP Control Panel → **Config** → vink bij *Autostart of modules* alleen **MySQL** aan en start MySQL.
+   Laat **Apache uit**: Herd is de webserver, en Apache van XAMPP gebruikt anders poort 443 (HTTPS).
+2. Maak in phpMyAdmin een lege database **`upmove`** aan (collatie `utf8mb4_unicode_ci`).
+3. Voeg de projectmap toe in Herd (Sites → *Link an existing app*, of `herd link project-in-beweging` in de
+   map) met **HTTPS aan** (of achteraf: `herd secure project-in-beweging`).
+4. In de projectmap:
 
 ```bash
 composer install
 npm install
-cp .env.example .env           # DB_CONNECTION=mysql, DB_DATABASE=upmove
+cp .env.example .env           # MySQL-database upmove, gebruiker root zonder wachtwoord
 php artisan key:generate
-php artisan migrate --seed     # tabellen + challenges + testaccount
-php artisan upmove:admin test  # optioneel: testaccount beheerder maken (/admin)
+php artisan migrate --seed     # tabellen + 50 challenges + testaccount
+php artisan upmove:admin test  # optioneel: testaccount beheerder maken (admin-dashboard)
+npm run build                  # css/js bouwen, zodat de site ook zonder `npm run dev` werkt
 ```
+
+Heeft jouw MySQL een ander wachtwoord, pas dan `DB_USERNAME`/`DB_PASSWORD` aan in `.env`.
 
 Testaccount: gebruikersnaam `test` (of `test@example.com`), wachtwoord `password`.
 
-## Ontwikkelen in de browser
+## Elke dag
 
-De pagina's halen hun gegevens bij de API. `php artisan serve` verwerkt maar één verzoek tegelijk, dus start
-de API en de app als twee servers (zet in `.env`: `UPMOVE_API_URL=http://127.0.0.1:8124/api/v1`):
+1. Open XAMPP (MySQL start vanzelf) en Herd.
+2. Open **https://project-in-beweging.test** en log in.
+3. Tijdens het coderen: `npm run dev` (Vite + Tailwind met hot reload; gebruikt automatisch het
+   HTTPS-certificaat van Herd).
 
-```bash
-php artisan serve --port=8124  # API (+ admin-dashboard)
-php artisan serve              # de app: http://127.0.0.1:8000
-npm run dev                    # Vite + Tailwind met hot reload (altijd aan laten staan tijdens het coderen)
-```
+Het admin-dashboard open je via **Instellingen → Beheer → Admin dashboard** (alleen zichtbaar voor beheerders)
+of direct op `/admin`.
 
-Het admin-dashboard staat op `/admin`.
+Na elke `git pull`: `composer install`, `npm install` en `php artisan migrate`.
 
-## Draaien als mobiele app
+### Bekende problemen
 
-```bash
-php artisan native:install     # eenmalig, kies android/ios
-npm run build
-php artisan native:run
-```
+- **"Not Found … Apache … Port 443"**: Apache van XAMPP draait en antwoordt in plaats van Herd. Stop Apache
+  in XAMPP (en zet het uit bij Autostart).
+- **"Je verbinding is niet privé"** / certificaatfout: HTTPS staat niet aan in Herd voor deze site. Zet het
+  aan in Herd (Sites) of met `herd secure project-in-beweging`.
+- **Geen opmaak terwijl `npm run dev` draait**: stop `npm run dev` en start het opnieuw (na het aanzetten
+  van HTTPS of het wijzigen van `APP_URL`).
+- **500-fout / "Kan geen verbinding maken … Port: 3306"**: MySQL draait niet; start het in XAMPP.
+- **"No application encryption key"**: `php artisan key:generate`.
+- **"Target class [view] does not exist"** of **"Class … not found"**: `composer install` (na een `git pull`).
+- **"Vite manifest not found"** of geen opmaak: `npm run build` (of laat `npm run dev` draaien).
 
-## Testen
-
-```bash
-php artisan test               # gebruikt de MySQL-database upmove_testing (zie phpunit.xml)
-```
+Na wijzigingen aan PHP-code: `vendor/bin/pint` (code netjes opmaken).
 
 ## Iconen
 
 Wil je een icoon gebruiken, gebruik dan `<i class="iconoir-naam"></i>` (te vinden op https://iconoir.com/).
-
-
-# project-in-beweging
-
-Jongeren die leren voor een zittend beroep, zoals programmeren, lopen risico op gezondheidsproblemen door langdurig zitten. De app die wij gaan maken stimuleert gezonde gewoontes door leerdoelen te combineren met korte beweegpauzes.
-
-# Icons
-
-Wil je een icon gebruiken doe dan (iconoir-_naam-icon te vinden op: https://iconoir.com/)
-
-# install
-
-npm ci
-npm run build
-Tijdens ontwikkelen: npm run dev
-
-# Database instellen
-
-Voor een nieuwe installatie: maak een lege database `bewegingsapp` aan met utf8mb4_unicode_ci, selecteer deze en importeer via phpMyAdmin achtereenvolgens `database/schema.sql`, `database/challenge_completions.sql`, `database/migrations/001_login_rate_limits.sql`, `database/migrations/002_activity_interactions.sql` en `database/migrations/003_user_about_me.sql`. Importeer `database/schema.sql` niet over een bestaande database. Voer bij een bestaande installatie de nieuwe migratie `003_user_about_me.sql` eenmalig uit.
-
-`database/challenge_completions.sql` registreert voltooide opdrachten, zodat dezelfde opdracht binnen de actieve opdrachtperiode maar één keer XP oplevert. De XP wordt opgeslagen in `users.xp`.
-
-De standaardverbinding gebruikt `localhost`, database `bewegingsapp`, gebruiker `root` en een leeg wachtwoord. Stel voor een andere omgeving de variabelen `DB_HOST`, `DB_PORT` (standaard 3306), `DB_NAME`, `DB_USER` en `DB_PASSWORD` in.
-
-Registratie bewaart het e-mailadres, de gebruikersnaam, volledige naam en geboortedatum. Het wachtwoord wordt als hash opgeslagen; het herhaalde wachtwoord wordt alleen gebruikt om de invoer te controleren.
-
-Persoonlijke instellingen (bewegingsdoel/herinneringsfrequentie, werk- of schooldagen en -tijden, en dark mode) worden per account opgeslagen in de tabel `user_settings`. De tabel wordt automatisch aangemaakt bij het eerste bezoek van een ingelogde gebruiker; de databasegebruiker heeft daarvoor toestemming nodig om tabellen aan te maken. Bestaande instellingen uit de browser worden eenmalig naar het account overgezet wanneer daarvoor nog geen database-instellingen bestaan.
-
-Gebruikers kunnen een optioneel stukje van maximaal 500 tekens over zichzelf opslaan in hun account. Deze tekst wordt bij hun ranglijstprofiel aan andere ingelogde gebruikers getoond.
 
 # github push
 

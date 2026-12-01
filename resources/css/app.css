@@ -911,6 +911,152 @@ html.upmove-dark .activity-feed-page-link {
   box-shadow: 0 12px 30px rgb(20 24 40 / 10%);
 }
 
+.community-double-tap-heart {
+  opacity: 0;
+  transform: scale(0.25);
+}
+
+.community-comments-scrollbar {
+  scrollbar-color: var(--color-muted) transparent;
+  scrollbar-width: thin;
+}
+
+.community-comments-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.community-comments-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.community-comments-scrollbar::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background-color: var(--color-muted);
+  background-clip: padding-box;
+}
+
+.community-comments-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-orange);
+}
+
+.community-comment-enter {
+  animation: community-comment-slide-in 220ms ease-out both;
+}
+
+@keyframes community-comment-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.community-like-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.community-like-heart.is-animating {
+  animation: community-like-heart-pop 600ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+@keyframes community-like-heart-pop {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+
+  38% {
+    transform: scale(1.8) rotate(-12deg);
+    filter: drop-shadow(0 0 5px rgb(255 107 74 / 70%));
+  }
+
+  68% {
+    transform: scale(1.1) rotate(6deg);
+    filter: none;
+  }
+}
+
+.community-double-tap-heart.is-animating {
+  animation: community-double-tap-heart-pop 900ms ease-out both;
+}
+
+@keyframes community-double-tap-heart-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+
+  15% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  32%,
+  78% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .community-comment-enter {
+    animation-name: community-comment-fade-in;
+  }
+
+  @keyframes community-comment-fade-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  .community-like-heart.is-animating {
+    animation-name: community-like-heart-fade;
+  }
+
+  @keyframes community-like-heart-fade {
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  .community-double-tap-heart.is-animating {
+    animation-name: community-double-tap-heart-fade;
+  }
+
+  @keyframes community-double-tap-heart-fade {
+    0%,
+    100% {
+      opacity: 0;
+    }
+
+    15%,
+    78% {
+      opacity: 1;
+    }
+  }
+}
+
 #screen-home .home-action:hover:not(:disabled) {
   transform: translateY(-2px);
   filter: brightness(1.03);

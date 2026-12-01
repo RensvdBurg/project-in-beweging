@@ -5,8 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['user_id', 'body'])]
+#[Fillable(['user_id', 'body', 'parent_id'])]
 class ActivityComment extends Model
 {
     /**
@@ -23,5 +24,21 @@ class ActivityComment extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<ActivityComment, $this>
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(ActivityComment::class, 'parent_id');
+    }
+
+    /**
+     * @return HasMany<ActivityComment, $this>
+     */
+    public function replies(): HasMany
+    {
+        return $this->hasMany(ActivityComment::class, 'parent_id');
     }
 }

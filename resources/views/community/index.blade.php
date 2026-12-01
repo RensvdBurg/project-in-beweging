@@ -28,7 +28,7 @@
 
             <div class="space-y-4">
                 @foreach ($activities as $activity)
-                    <x-community-card :activity="$activity" :open-comments="$openComments" :comment-error="$commentError" />
+                    <x-community-card :activity="$activity" :open-comments="$openComments" :comment-error="$commentError" :open-reply="$openReply" />
                 @endforeach
             </div>
 

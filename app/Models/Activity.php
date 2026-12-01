@@ -62,7 +62,7 @@ class Activity extends Model
     #[Scope]
     protected function forFeed(Builder $query, User $viewer): void
     {
-        $query->with(['user:id,username', 'comments' => fn ($q) => $q->oldest()->oldest('id')->with('user:id,username')])
+        $query->with(['user:id,username,full_name', 'comments' => fn ($q) => $q->oldest()->oldest('id')->with('user:id,username,full_name')])
             ->withCount(['likes', 'comments'])
             ->withExists(['likes as liked_by_viewer' => fn ($q) => $q->where('users.id', $viewer->id)])
             ->latest()

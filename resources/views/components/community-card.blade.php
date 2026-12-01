@@ -50,11 +50,19 @@
       </button>
     </div>
 
-    <a
-      href="{{ route('profile.show', ['user' => $activity->user, 'from' => $profileFrom]) }}"
-      class="inline-block text-[13px] font-extrabold tracking-tight text-orange underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
-      aria-label="Bekijk het profiel van {{ $activity->user->username }}"
-      data-tour="kaart-naam">{{ $activity->user->username }}</a>
+    <div class="mb-1 flex items-center gap-2">
+      <a
+        href="{{ route('profile.show', ['user' => $activity->user, 'from' => $profileFrom]) }}"
+        class="account-avatar grid h-7 w-7 shrink-0 place-items-center rounded-full bg-orange-soft text-[10px] font-extrabold text-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
+        aria-label="Bekijk het profiel van {{ $activity->user->username }}">
+        {{ $activity->user->initials() }}
+      </a>
+      <a
+        href="{{ route('profile.show', ['user' => $activity->user, 'from' => $profileFrom]) }}"
+        class="text-[13px] font-extrabold tracking-tight text-orange underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
+        aria-label="Bekijk het profiel van {{ $activity->user->username }}"
+        data-tour="kaart-naam">{{ '@'.$activity->user->username }}</a>
+    </div>
     <h3 class="mt-1 text-[15px] font-extrabold tracking-tight">{{ $activity->title }}</h3>
     <p class="settings-description mt-1 whitespace-pre-line text-[13px] leading-relaxed text-[#5c616a]">{{ $activity->description }}</p>
     <time datetime="{{ $activity->created_at->toIso8601String() }}" class="settings-description mt-2 block text-[11px] font-semibold text-[#656c77]">
@@ -70,9 +78,17 @@
       @else
         <ul class="mb-3 space-y-2">
           @foreach ($activity->comments as $comment)
-            <li class="flex items-start gap-2 text-[12px] leading-snug">
+            <li class="flex items-center gap-2 text-[12px] leading-snug">
+              <a
+                href="{{ route('profile.show', ['user' => $comment->user, 'from' => $profileFrom]) }}"
+                class="account-avatar grid h-7 w-7 shrink-0 place-items-center rounded-full bg-orange-soft text-[10px] font-extrabold text-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
+                aria-label="Bekijk het profiel van {{ $comment->user->username }}">
+                {{ $comment->user->initials() }}
+              </a>
               <p class="min-w-0 flex-1 break-words">
-                <span class="font-extrabold">{{ $comment->user->username }}</span>
+                <a
+                  href="{{ route('profile.show', ['user' => $comment->user, 'from' => $profileFrom]) }}"
+                  class="font-extrabold underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-orange">{{ '@'.$comment->user->username }}</a>
                 <span class="settings-description whitespace-pre-line text-[#5c616a]">{{ $comment->body }}</span>
               </p>
               @if ($comment->user_id === auth()->id())

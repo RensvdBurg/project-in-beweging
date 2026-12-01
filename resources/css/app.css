@@ -989,52 +989,13 @@ html.upmove-dark .activity-feed-page-link {
    LEREN-ANIMATIES (1-op-1 uit src/input.css)
    ========================================== */
 
-@keyframes learn-card-enter {
-  from {
-    opacity: 0;
-    translate: 0 12px;
-  }
-
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
 #screen-leren:not(.hidden) > header {
-  animation: learn-card-enter 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  animation: leaderboard-rise-in 480ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
-#screen-leren:not(.hidden) #challenge-list > li {
-  animation: learn-card-enter 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
-}
-
-#screen-leren:not(.hidden) #challenge-list > li:nth-child(2) {
-  animation-delay: 60ms;
-}
-
-#screen-leren:not(.hidden) #challenge-list > li:nth-child(3) {
-  animation-delay: 120ms;
-}
-
-#screen-leren:not(.hidden) #challenge-list > li:nth-child(4) {
-  animation-delay: 180ms;
-}
-
-#screen-leren:not(.hidden) #challenge-list > li:nth-child(5) {
-  animation-delay: 240ms;
-}
-
-#screen-leren:not(.hidden) #challenge-list > li:nth-child(6) {
-  animation-delay: 300ms;
-}
-
-#screen-leren:not(.hidden) #challenge-list > li:nth-child(7) {
-  animation-delay: 360ms;
-}
-
-#screen-leren:not(.hidden) #challenge-list > li:nth-child(8) {
-  animation-delay: 420ms;
+#screen-leren:not(.hidden) #challenge-list > li.challenge-card-entering {
+  animation: leaderboard-rise-in 480ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  animation-delay: var(--challenge-enter-delay, 0ms);
 }
 
 #screen-leren #challenge-list > li > a img {
@@ -1045,6 +1006,129 @@ html.upmove-dark .activity-feed-page-link {
   scale: 1.04;
 }
 
+#screen-leren #challenge-carousel {
+  touch-action: pan-y;
+}
+
+#challenge-detail {
+  touch-action: pan-y;
+}
+
+#screen-leren #challenge-carousel:focus-visible {
+  outline: 2px solid #ff6b4a;
+  outline-offset: 4px;
+}
+
+#screen-leren #challenge-list.challenge-page-animating[data-direction="next"] {
+  animation: challenge-page-next 240ms ease-out both;
+}
+
+#screen-leren #challenge-list.challenge-page-animating[data-direction="previous"] {
+  animation: challenge-page-previous 240ms ease-out both;
+}
+
+@keyframes challenge-page-next {
+  from {
+    opacity: 0.35;
+    translate: 18px 0;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes challenge-page-previous {
+  from {
+    opacity: 0.35;
+    translate: -18px 0;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+#challenge-page-dots {
+  position: relative;
+  width: 140px;
+  height: 52px;
+}
+
+.challenge-page-indicator {
+  display: flex;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  min-height: 52px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    translate 360ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 220ms ease,
+    scale 180ms ease;
+}
+
+.challenge-page-indicator:hover {
+  scale: 1.08;
+}
+
+.challenge-page-indicator-dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #c7ccd4;
+  transition: width 180ms ease, height 180ms ease, background-color 180ms ease;
+}
+
+html.upmove-dark .challenge-page-indicator-dot {
+  background: #697586;
+}
+
+.challenge-page-indicator[aria-current="page"] .challenge-page-indicator-dot {
+  width: 12px;
+  height: 12px;
+  background: var(--color-orange);
+  animation: challenge-page-indicator-activate 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes challenge-page-indicator-activate {
+  0% {
+    scale: 0.7;
+  }
+
+  70% {
+    scale: 1.2;
+  }
+
+  100% {
+    scale: 1;
+  }
+}
+
+.challenge-page-indicator-count {
+  min-height: 14px;
+  color: var(--color-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 14px;
+}
+
+.challenge-page-indicator:focus-visible {
+  outline: 2px solid var(--color-orange);
+  outline-offset: 1px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   #screen-leren:not(.hidden) > header,
@@ -1055,6 +1139,13 @@ html.upmove-dark .activity-feed-page-link {
   }
 
   #screen-leren #challenge-list > li > a img {
+    transition-duration: 0.01ms !important;
+  }
+
+  #screen-leren #challenge-list.challenge-page-animating,
+  .challenge-page-indicator,
+  .challenge-page-indicator-dot {
+    animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
 }

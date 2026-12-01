@@ -173,7 +173,13 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
 ## Leren (`HomeController`, `ChallengeController@show`)
 
 - Scherm `#screen-leren` op home (`resources/views/challenges/screen.blade.php`, `?screen=leren`): alle
-  challenges op ID met zoekveld (`resources/js/learn.js`, zoekt in titel, beschrijving en moeilijkheid).
+  challenges op ID, zes per pagina met maximaal drie paginastippen en het huidige paginanummer onder de middelste stip;
+  challenges komen trapsgewijs van boven in beeld. De paginastippen staan onder de lijst op een vaste plek,
+  ook als de laatste pagina minder dan zes challenges bevat; bij bladeren schuift de stip vanaf de bladerichting
+  naar het midden en wordt daar actief.
+  Bladeren kan met de stippen, swipen of toetsenbord. Op een challengebeschrijving swip je naar rechts om terug te keren.
+  Het zoekveld
+  (`resources/js/learn.js`) zoekt in titel, beschrijving en moeilijkheid.
 - `GET /leren/{challenge}` (`challenges.show`): beschrijvingspagina met afbeelding, moeilijkheid, kcal, XP
   en `description_extra`. Navbar-item "Leren" is daar actief.
 - Op home staat onder "Voltooien" de knop **Wat is dit?** naar de beschrijving van de huidige opdracht.

@@ -45,6 +45,9 @@ de instellingenpagina.
   ```
 
 - Daarna kan een beheerder in het dashboard andere gebruikers beheerder maken.
+- In een gebruikersformulier zijn profiel-, XP- en wachtwoordvelden bij bewerken uitgeschakeld; alleen de
+  beheerdersrol is wijzigbaar. De beheerder kan een tijdelijke link aanmaken en rechtstreeks delen.
+  De gebruiker kan daarmee profielgegevens en wachtwoord aanpassen; XP en beheerdersrechten zijn uitgesloten.
 - Beheerders zien in **Instellingen → Beheer** een kaart "Admin dashboard".
 - Je kunt je eigen beheerdersrechten niet weghalen en je eigen account hier niet verwijderen
   (dat laatste kan via Instellingen › Account).
@@ -56,7 +59,8 @@ de instellingenpagina.
 | GET | `/admin` | `admin.dashboard` | totalen, nieuwste gebruikers, laatste logs |
 | GET | `/admin/gebruikers` | `admin.users.index` | lijst + zoeken (`?q=`), 15 per pagina |
 | GET/POST | `/admin/gebruikers/create`, `/admin/gebruikers` | `admin.users.create`/`store` | gebruiker aanmaken |
-| GET/PUT | `/admin/gebruikers/{user}/edit`, `/admin/gebruikers/{user}` | `admin.users.edit`/`update` | bewerken (wachtwoord leeg = ongewijzigd) |
+| GET/PUT | `/admin/gebruikers/{user}/edit`, `/admin/gebruikers/{user}` | `admin.users.edit`/`update` | gegevens alleen-lezen; beheerrechten wijzigen |
+| POST | `/admin/gebruikers/{user}/resetlink` | `admin.users.profile-reset-link` | eenmalige, tijdelijk geldige profiel-resetlink maken |
 | DELETE | `/admin/gebruikers/{user}` | `admin.users.destroy` | `User::deleteAccount()` (ook afbeeldingen) |
 | GET | `/admin/challenges` | `admin.challenges.index` | lijst + zoeken |
 | GET/POST | `/admin/challenges/create`, `/admin/challenges` | `admin.challenges.create`/`store` | toevoegen |
@@ -96,7 +100,7 @@ de instellingenpagina.
 
 ## Logs (`audit_logs`)
 
-Wordt bijgehouden bij: inloggen, mislukte login, uitloggen, registreren, eigen account verwijderen,
+Wordt bijgehouden bij: inloggen, mislukte login, uitloggen, registreren, profiel wijzigen via resetlink, eigen account verwijderen,
 challenge voltooien, activiteit plaatsen en elke wijziging in het dashboard. Logregels blijven bestaan
 als het account wordt verwijderd (`user_id` wordt `null`). Er worden geen wachtwoorden gelogd.
 

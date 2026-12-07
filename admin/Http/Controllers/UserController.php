@@ -8,6 +8,8 @@ use App\Models\Friendship;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -67,14 +69,40 @@ class UserController
 
     public function update(UserRequest $request, User $user): RedirectResponse
     {
-        $this->fill($user, $request);
+        $user->is_admin = $user->is($request->user())
+            ? true
+            : ($request->has('is_admin') ? $request->boolean('is_admin') : $user->is_admin);
         $changed = array_keys($user->getDirty());
         $user->save();
 
-        $fields = $changed === [] ? 'niets gewijzigd' : implode(', ', array_map(fn (string $field): string => $field === 'password' ? 'wachtwoord' : $field, $changed));
+        $fields = $changed === [] ? 'niets gewijzigd' : implode(', ', $changed);
         AuditLog::record('admin_user_updated', "{$request->user()->username} heeft gebruiker {$user->username} bewerkt ({$fields}).", $request->user());
 
         return redirect()->route('admin.users.index')->with('admin_status', "Gebruiker {$user->username} is bijgewerkt.");
+    }
+
+    public function createProfileResetLink(Request $request, User $user): RedirectResponse
+    {
+        $token = Str::random(64);
+        $now = now();
+
+        DB::transaction(function () use ($user, $token, $now): void {
+            DB::table('profile_reset_tokens')->where('user_id', $user->id)->delete();
+            DB::table('profile_reset_tokens')->insert([
+                'user_id' => $user->id,
+                'token_hash' => hash('sha256', $token),
+                'expires_at' => $now->copy()->addMinutes((int) config('auth.passwords.users.expire', 60)),
+                'created_at' => $now,
+            ]);
+        });
+
+        $minutes = (int) config('auth.passwords.users.expire', 60);
+        $url = route('profile-reset.show', ['token' => $token]);
+        AuditLog::record('admin_user_reset_link_created', "{$request->user()->username} heeft een profiel-resetlink aangemaakt voor {$user->username}.", $request->user());
+
+        return redirect()->route('admin.users.edit', $user)
+            ->with('profile_reset_url', $url)
+            ->with('admin_status', "De resetlink is {$minutes} minuten geldig. Deel deze link rechtstreeks met de gebruiker.");
     }
 
     public function destroy(Request $request, User $user): RedirectResponse

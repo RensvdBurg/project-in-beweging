@@ -20,6 +20,7 @@ Route::resource('gebruikers', UserController::class)
     ->except('show')
     ->parameters(['gebruikers' => 'user'])
     ->names('users');
+Route::post('/gebruikers/{user}/resetlink', [UserController::class, 'createProfileResetLink'])->name('users.profile-reset-link');
 
 Route::resource('challenges', ChallengeController::class)->except('show');
 

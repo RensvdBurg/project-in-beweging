@@ -10,6 +10,7 @@
 app/
   Http/Controllers/
     AuthController.php        login, registratie, uitloggen
+    ProfileResetController.php tijdelijke profiel-resetlink
     HomeController.php        home-scherm
     ChallengeController.php   volgende challenge, challenge voltooien
     ActivityController.php    eigen activiteiten toevoegen, overzicht, detailpagina, afbeelding
@@ -46,6 +47,9 @@ De favicon van de site en het admin-dashboard gebruikt `public/images/logo-icon.
 | GET | `/login` | `login` | guest | `AuthController@showLogin` |
 | POST | `/login` | `login.store` | guest | `AuthController@login` |
 | POST | `/register` | `register` | guest | `AuthController@register` |
+| GET | `/profiel-herstellen/{token}` | `profile-reset.show` | token + rate limit | profiel en wachtwoord aanpassen |
+| POST | `/profiel-herstellen/{token}` | `profile-reset.update` | token + rate limit | gegevens opslaan; token eenmalig verbruiken |
+| GET | `/profiel-herstellen-gereed` | `profile-reset.complete` | — | bevestiging na opslaan |
 | POST | `/logout` | `logout` | auth | `AuthController@logout` |
 | GET | `/` | `home` | auth | `HomeController` (`?screen=home\|ranglijst\|leren`) |
 | GET | `/leren/{challenge}` | `challenges.show` | auth | `ChallengeController@show` (beschrijvingspagina) |
@@ -83,6 +87,14 @@ Een gast die `/` opent, gaat naar `/login`; een ingelogde gebruiker die `/login`
 | is_admin | boolean, standaard false | mag het admin-dashboard openen (zie `docs/07-admin-dashboard.md`) |
 | seen_tours | json, nullable | rondleidingen die al zijn gezien (zie "Rondleiding") |
 | remember_token, timestamps | | Laravel-standaard |
+
+### Profiel-resetlink
+
+Een beheerder maakt vanuit het admin-gebruikersformulier een tijdelijke link aan. De token wordt alleen
+als SHA-256-hash opgeslagen in `profile_reset_tokens`, verloopt na dezelfde ingestelde termijn als de
+wachtwoord-reset (standaard 60 minuten) en kan maar één keer worden gebruikt. De link mag naam,
+gebruikersnaam, e-mailadres, geboortedatum, "Over mij" en wachtwoord aanpassen; XP en beheerdersrechten
+blijven buiten bereik. Een nieuwe link maakt eerder uitgegeven links ongeldig.
 
 ### `challenges`
 | Kolom | Type |

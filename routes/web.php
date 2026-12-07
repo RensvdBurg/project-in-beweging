@@ -8,6 +8,7 @@ use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\FriendController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfileResetController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TourController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,14 @@ Route::get('/activiteiten/{activity}/afbeelding', [ActivityController::class, 'i
     ->whereNumber('activity')
     ->middleware('signed')
     ->withoutMiddleware('web');
+
+Route::get('/profiel-herstellen/{token}', [ProfileResetController::class, 'show'])
+    ->middleware('throttle:10,1')
+    ->name('profile-reset.show');
+Route::post('/profiel-herstellen/{token}', [ProfileResetController::class, 'update'])
+    ->middleware('throttle:10,1')
+    ->name('profile-reset.update');
+Route::view('/profiel-herstellen-gereed', 'auth.profile-reset-complete')->name('profile-reset.complete');
 
 Route::middleware('auth')->group(function () {
     Route::get('/', HomeController::class)->name('home');

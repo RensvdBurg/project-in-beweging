@@ -46,6 +46,7 @@ class ProfileController extends Controller
             'friendStatus' => $friends->status($request->user(), $user),
             'friendMessage' => session('friend_status', ''),
             'openComments' => (int) session('open_comments', 0),
+            'openReply' => (int) session('open_reply', 0),
             'commentError' => session('comment_error', ''),
         ]);
     }

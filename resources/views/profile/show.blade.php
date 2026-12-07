@@ -75,7 +75,7 @@
                 <ul class="space-y-4">
                     @foreach ($activities as $activity)
                         <li>
-                            <x-community-card :activity="$activity" :open-comments="$openComments" :comment-error="$commentError" :profile-from="$from" />
+                            <x-community-card :activity="$activity" :open-comments="$openComments" :comment-error="$commentError" :open-reply="$openReply" :profile-from="$from" />
                         </li>
                     @endforeach
                 </ul>

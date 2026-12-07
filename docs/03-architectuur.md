@@ -28,7 +28,7 @@ resources/
   css/app.css                 Tailwind 4 (1-op-1 uit src/input.css)
   js/                         app-settings, footer-nav, login, home, settings-page, account-page
   views/
-    layouts/app.blade.php     gedeelde <head> (vroeger components/header.php)
+    layouts/app.blade.php     gedeelde <head> (favicon, vroeger components/header.php)
     components/footer-nav.blade.php
     auth/login.blade.php
     home.blade.php
@@ -36,6 +36,8 @@ resources/
     settings/account.blade.php
 routes/web.php
 ```
+
+De favicon van de site en het admin-dashboard gebruikt `public/images/logo-icon.svg`.
 
 ## Routes
 

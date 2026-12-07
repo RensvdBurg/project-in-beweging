@@ -4,12 +4,13 @@
 @section('title', $challenge->title.' | UpMove')
 
 @section('body')
-    <main class="mx-auto min-h-dvh w-full max-w-lg overflow-y-auto scroll-smooth px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))] motion-reduce:scroll-auto sm:px-6">
+    <main id="challenge-detail" class="mx-auto min-h-dvh w-full max-w-lg overflow-y-auto scroll-smooth px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))] motion-reduce:scroll-auto sm:px-6">
         {{-- Terug naar waar je vandaan kwam: home ("Wat is dit?") of de lijst bij Leren. --}}
         <a href="{{ $fromHome ? route('home', ['screen' => 'home']) : route('home', ['screen' => 'leren']).'#challenge-list' }}"
             class="mb-5 inline-flex items-center gap-2 py-2 text-sm font-bold text-muted transition hover:text-orange"
             aria-label="{{ $fromHome ? 'Terug naar home' : 'Terug naar alle challenges' }}"
             data-transition="back"
+            data-learn-transition
             data-tour="challenge-terug">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"

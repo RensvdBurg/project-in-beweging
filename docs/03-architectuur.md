@@ -113,9 +113,11 @@ Een gast die `/` opent, gaat naar `/login`; een ingelogde gebruiker die `/login`
 | image_path | string, nullable (pad op de `local`-schijf: `activities/{userId}/{uuid}.{ext}`) |
 | timestamps | |
 
-### `activity_comments` en `activity_likes`
-Reacties (`activity_id`, `user_id`, `body` max. 1000, timestamps) en likes (PK `activity_id` + `user_id`,
-timestamps), beide met cascade delete. Overgenomen uit de oude MySQL-database; er is nog geen UI voor.
+### `activity_comments`, `activity_likes` en `activity_comment_likes`
+Reacties (`activity_id`, `user_id`, optioneel `parent_id` naar een reactie, `body` max. 1000, timestamps),
+likes op activiteiten (PK `activity_id` + `user_id`, timestamps) en likes op reacties (PK `comment_id` +
+`user_id`, timestamps). Alle rijen verwijderen mee bij hun ouder. Replies zijn één niveau diep en
+verdwijnen mee als de bovenliggende reactie wordt verwijderd.
 
 ### `audit_logs`
 Logboek voor het admin-dashboard: `user_id` (FK → users, wordt `null` als het account verdwijnt), `action`
@@ -145,8 +147,14 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
   like- en reactieknop, gebruikersnaam, beschrijving en datum.
 - Bij **meer dan 5** activiteiten verschijnt de link naar `/community` (`community.index`), 5 per pagina.
 - `POST /activiteiten/{activity}/like` (`activities.like`) zet een like aan/uit (`activity_likes`).
+- `POST /reacties/{comment}/like` (`comments.like`) zet een like op een reactie of antwoord aan/uit (`activity_comment_likes`).
 - `POST /activiteiten/{activity}/reacties` (`activities.comment`) plaatst een reactie (max. 1000 tekens).
-  Het reactiepaneel klapt open via `resources/js/community.js`; na plaatsen blijft het open.
+  Een optionele `parent_id` maakt er een reply op een reactie van. Replies zijn één niveau diep en verschijnen
+  onder de bovenliggende reactie. De knop **Beantwoorden** opent een klein replyveld met een slide-animatie;
+  er is maximaal één antwoordveld tegelijk open, ook tussen verschillende activiteitenkaarten.
+  Reacties en antwoorden hebben een eigen likeknop met teller (`activity_comment_likes`) die aan- en uitgezet kan worden.
+  De kaart toont standaard de twee nieuwste reacties; **Zie meer** toont de rest in een scrollbare lijst.
+  De reactie- en replyvelden klappen open via `resources/js/community.js`.
 - `DELETE /reacties/{comment}` (`comments.destroy`) verwijdert een reactie; alleen de schrijver (anders 403).
   Het kruisje rechts naast een reactie is alleen zichtbaar voor de schrijver.
 - Alle drie sturen terug naar dezelfde pagina, bij de card (`#activiteit-{id}`).
@@ -173,7 +181,13 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
 ## Leren (`HomeController`, `ChallengeController@show`)
 
 - Scherm `#screen-leren` op home (`resources/views/challenges/screen.blade.php`, `?screen=leren`): alle
-  challenges op ID met zoekveld (`resources/js/learn.js`, zoekt in titel, beschrijving en moeilijkheid).
+  challenges op ID, zes per pagina met maximaal drie paginastippen en het huidige paginanummer onder de middelste stip;
+  challenges komen trapsgewijs van boven in beeld. De paginastippen staan onder de lijst op een vaste plek,
+  ook als de laatste pagina minder dan zes challenges bevat; bij bladeren schuift de stip vanaf de bladerichting
+  naar het midden en wordt daar actief.
+  Bladeren kan met de stippen, swipen of toetsenbord. Op een challengebeschrijving swip je naar rechts om terug te keren.
+  Het zoekveld
+  (`resources/js/learn.js`) zoekt in titel, beschrijving en moeilijkheid.
 - `GET /leren/{challenge}` (`challenges.show`): beschrijvingspagina met afbeelding, moeilijkheid, kcal, XP
   en `description_extra`. Navbar-item "Leren" is daar actief.
 - Op home staat onder "Voltooien" de knop **Wat is dit?** naar de beschrijving van de huidige opdracht.

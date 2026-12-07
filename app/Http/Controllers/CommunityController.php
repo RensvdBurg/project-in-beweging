@@ -56,6 +56,27 @@ class CommunityController extends Controller
         return $this->backToActivity($activity->id);
     }
 
+    /**
+     * Like aan- of uitzetten voor een reactie of antwoord.
+     */
+    public function likeComment(Request $request, ActivityComment $comment): RedirectResponse|JsonResponse
+    {
+        $comment->likes()->toggle($request->user()->id);
+
+        $activity = $comment->activity;
+
+        if ($request->expectsJson()) {
+            return $this->cardResponse(
+                $request,
+                $activity,
+                $request->boolean('open_comments'),
+                openReply: $comment->parent_id ?? 0,
+            );
+        }
+
+        return $this->backToActivity($activity->id);
+    }
+
     public function comment(Request $request, Activity $activity): RedirectResponse|JsonResponse
     {
         $requestedParentId = $request->input('parent_id');

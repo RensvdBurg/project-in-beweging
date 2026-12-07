@@ -69,8 +69,14 @@ class Activity extends Model
                 ->latest('id')
                 ->with([
                     'user:id,username,full_name',
-                    'replies' => fn ($q) => $q->latest()->latest('id')->with('user:id,username,full_name'),
-                ]),
+                    'replies' => fn ($q) => $q->latest()
+                        ->latest('id')
+                        ->with('user:id,username,full_name')
+                        ->withCount('likes')
+                        ->withExists(['likes as liked_by_viewer' => fn ($likeQuery) => $likeQuery->where('users.id', $viewer->id)]),
+                ])
+                ->withCount('likes')
+                ->withExists(['likes as liked_by_viewer' => fn ($likeQuery) => $likeQuery->where('users.id', $viewer->id)]),
         ])
             ->withCount(['likes', 'comments'])
             ->withExists(['likes as liked_by_viewer' => fn ($q) => $q->where('users.id', $viewer->id)])

@@ -102,19 +102,33 @@
                     · {{ $comment->created_at->locale('nl')->translatedFormat('j M Y') }}
                   </time>
                 </p>
-                @if ($comment->user_id === auth()->id())
-                  <form method="post" action="{{ route('comments.destroy', $comment) }}" class="shrink-0">
+                <div class="flex shrink-0 items-center gap-1">
+                  <form method="post" action="{{ route('comments.like', $comment) }}" data-comment-like-form>
                     @csrf
-                    @method('DELETE')
                     <button type="submit"
-                      class="settings-description -mr-1 -mt-0.5 grid h-6 w-6 cursor-pointer place-items-center rounded-full text-[#656c77] transition hover:bg-red-50 hover:text-red-600 active:scale-95"
-                      aria-label="Reactie verwijderen" title="Reactie verwijderen">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                      class="flex cursor-pointer items-center gap-1 rounded-full px-1.5 py-1 text-[11px] font-bold transition active:scale-95 {{ $comment->liked_by_viewer ? 'text-orange' : 'settings-description text-[#656c77]' }}"
+                      aria-pressed="{{ $comment->liked_by_viewer ? 'true' : 'false' }}"
+                      aria-label="{{ $comment->liked_by_viewer ? 'Vind ik deze reactie niet meer leuk' : 'Vind ik deze reactie leuk' }}">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="{{ $comment->liked_by_viewer ? 'currentColor' : 'none' }}" aria-hidden="true">
+                        <path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4 7.4 4c2 0 3.6 1.1 4.6 2.7C13 5.1 14.6 4 16.6 4c3.5 0 5.8 3.6 4.6 7.1-1.7 4.8-9.2 9.4-9.2 9.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
                       </svg>
+                      <span>{{ $comment->likes_count }}</span>
                     </button>
                   </form>
-                @endif
+                  @if ($comment->user_id === auth()->id())
+                    <form method="post" action="{{ route('comments.destroy', $comment) }}" class="shrink-0">
+                      @csrf
+                      @method('DELETE')
+                      <button type="submit"
+                        class="settings-description -mr-1 -mt-0.5 grid h-6 w-6 cursor-pointer place-items-center rounded-full text-[#656c77] transition hover:bg-red-50 hover:text-red-600 active:scale-95"
+                        aria-label="Reactie verwijderen" title="Reactie verwijderen">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                      </button>
+                    </form>
+                  @endif
+                </div>
               </div>
 
               @if ($comment->replies->isNotEmpty())
@@ -136,19 +150,33 @@
                           · {{ $reply->created_at->locale('nl')->translatedFormat('j M Y') }}
                         </time>
                       </p>
-                      @if ($reply->user_id === auth()->id())
-                        <form method="post" action="{{ route('comments.destroy', $reply) }}" class="shrink-0">
+                      <div class="flex shrink-0 items-center gap-1">
+                        <form method="post" action="{{ route('comments.like', $reply) }}" data-comment-like-form>
                           @csrf
-                          @method('DELETE')
                           <button type="submit"
-                            class="settings-description -mr-1 -mt-0.5 grid h-6 w-6 cursor-pointer place-items-center rounded-full text-[#656c77] transition hover:bg-red-50 hover:text-red-600 active:scale-95"
-                            aria-label="Antwoord verwijderen" title="Antwoord verwijderen">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                              <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                            class="flex cursor-pointer items-center gap-1 rounded-full px-1 py-1 text-[10px] font-bold transition active:scale-95 {{ $reply->liked_by_viewer ? 'text-orange' : 'settings-description text-[#656c77]' }}"
+                            aria-pressed="{{ $reply->liked_by_viewer ? 'true' : 'false' }}"
+                            aria-label="{{ $reply->liked_by_viewer ? 'Vind ik dit antwoord niet meer leuk' : 'Vind ik dit antwoord leuk' }}">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="{{ $reply->liked_by_viewer ? 'currentColor' : 'none' }}" aria-hidden="true">
+                              <path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4 7.4 4c2 0 3.6 1.1 4.6 2.7C13 5.1 14.6 4 16.6 4c3.5 0 5.8 3.6 4.6 7.1-1.7 4.8-9.2 9.4-9.2 9.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
                             </svg>
+                            <span>{{ $reply->likes_count }}</span>
                           </button>
                         </form>
-                      @endif
+                        @if ($reply->user_id === auth()->id())
+                          <form method="post" action="{{ route('comments.destroy', $reply) }}" class="shrink-0">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit"
+                              class="settings-description -mr-1 -mt-0.5 grid h-6 w-6 cursor-pointer place-items-center rounded-full text-[#656c77] transition hover:bg-red-50 hover:text-red-600 active:scale-95"
+                              aria-label="Antwoord verwijderen" title="Antwoord verwijderen">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                              </svg>
+                            </button>
+                          </form>
+                        @endif
+                      </div>
                     </li>
                   @endforeach
                 </ul>

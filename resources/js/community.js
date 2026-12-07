@@ -179,6 +179,18 @@
     const replyButton = event.target.closest('[data-reply-toggle]');
 
     if (replyButton) {
+      document.querySelectorAll('[data-reply-toggle][aria-expanded="true"]').forEach((openButton) => {
+        if (openButton === replyButton) {
+          return;
+        }
+
+        const openPanel = document.getElementById(openButton.getAttribute('aria-controls'));
+
+        if (openPanel) {
+          toggleCommentsPanel(openPanel, openButton);
+        }
+      });
+
       const panel = document.getElementById(replyButton.getAttribute('aria-controls'));
 
       if (panel) {
@@ -266,6 +278,7 @@
     const panel = card.querySelector('[id^="reacties-"]');
     const commentsExpanded = card.querySelector('[data-community-comments]')?.dataset.expanded === 'true';
     const isLikeForm = form.matches('[data-like-form]');
+    const isCommentLikeForm = form.matches('[data-comment-like-form]');
     const isReplyForm = form.matches('[data-reply-comment-form]');
     const isMainCommentForm = form.matches('[data-main-comment-form]');
     const isCommentForm = isReplyForm || isMainCommentForm;
@@ -302,12 +315,14 @@
         throw new Error('Lege kaart');
       }
 
-      if (isLikeForm) {
-        const updatedLikeForm = newCard.querySelector('[data-like-form]');
+      if (isLikeForm || isCommentLikeForm) {
+        const formSelector = isCommentLikeForm ? '[data-comment-like-form]' : '[data-like-form]';
+        const updatedLikeForm = [...newCard.querySelectorAll(formSelector)]
+          .find((candidate) => candidate.action === form.action);
         const currentButton = form.querySelector('button[aria-pressed]');
         const updatedButton = updatedLikeForm?.querySelector('button[aria-pressed]');
-        const currentHeart = form.querySelector('[data-like-heart]');
-        const updatedHeart = updatedLikeForm?.querySelector('[data-like-heart]');
+        const currentHeart = form.querySelector('svg');
+        const updatedHeart = updatedLikeForm?.querySelector('svg');
         const currentCount = currentButton?.querySelector('span');
         const updatedCount = updatedButton?.querySelector('span');
 

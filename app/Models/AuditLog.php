@@ -39,6 +39,7 @@ class AuditLog extends Model
         'admin_challenge_updated' => 'Admin: challenge bewerkt',
         'admin_challenge_deleted' => 'Admin: challenge verwijderd',
         'admin_activity_deleted' => 'Admin: activiteit verwijderd',
+        'admin_activity_report_dismissed' => 'Admin: melding afgewezen',
         'admin_friendship_deleted' => 'Admin: vriendschap verwijderd',
         'admin_announcement_created' => 'Admin: mededeling geplaatst',
         'admin_announcement_updated' => 'Admin: mededeling bewerkt',

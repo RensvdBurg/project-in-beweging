@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Activity;
 use App\Models\ActivityComment;
+use App\Models\ActivityReport;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -144,6 +145,39 @@ class CommunityController extends Controller
             'open_comments' => $parentId === null ? $activity->id : 0,
             'open_reply' => $parentId ?? 0,
         ]);
+    }
+
+    public function report(Request $request, Activity $activity): RedirectResponse
+    {
+        abort_unless($activity->user_id !== $request->user()->id, 403, 'Je kunt je eigen activiteit niet melden.');
+
+        $validated = $request->validate([
+            'reason' => ['required', Rule::in(array_keys(ActivityReport::REASONS))],
+            'details' => ['nullable', 'string', 'max:500'],
+        ], [
+            'reason.*' => 'Kies een geldige reden voor je melding.',
+            'details.max' => 'De toelichting mag maximaal 500 tekens bevatten.',
+        ]);
+
+        $report = ActivityReport::query()->firstOrCreate(
+            [
+                'activity_id' => $activity->id,
+                'user_id' => $request->user()->id,
+            ],
+            [
+                'reason' => $validated['reason'],
+                'details' => trim((string) ($validated['details'] ?? '')) ?: null,
+            ],
+        );
+
+        return redirect()->back(fallback: route('home'))
+            ->withFragment('activiteit-'.$activity->id)
+            ->with([
+                'activity_report_activity_id' => $activity->id,
+                'activity_report_notice' => $report->wasRecentlyCreated
+                    ? 'Bedankt. Je melding is naar de beheerders gestuurd.'
+                    : 'Je hebt deze activiteit gemeld.',
+            ]);
     }
 
     /**

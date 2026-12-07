@@ -14,6 +14,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property string $title
+ * @property string $description
+ * @property string|null $image_path
+ * @property bool $reported_by_viewer
+ */
 #[Fillable(['title', 'description', 'image_path'])]
 class Activity extends Model
 {
@@ -41,6 +49,14 @@ class Activity extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(ActivityComment::class);
+    }
+
+    /**
+     * @return HasMany<ActivityReport, $this>
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(ActivityReport::class);
     }
 
     /**
@@ -79,6 +95,7 @@ class Activity extends Model
                 ->withExists(['likes as liked_by_viewer' => fn ($likeQuery) => $likeQuery->where('users.id', $viewer->id)]),
         ])
             ->withCount(['likes', 'comments'])
+            ->withExists(['reports as reported_by_viewer' => fn ($q) => $q->where('user_id', $viewer->id)])
             ->withExists(['likes as liked_by_viewer' => fn ($q) => $q->where('users.id', $viewer->id)])
             ->latest()
             ->latest('id');

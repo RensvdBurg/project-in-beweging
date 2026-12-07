@@ -14,6 +14,7 @@ app/
     HomeController.php        home-scherm
     ChallengeController.php   volgende challenge, challenge voltooien
     ActivityController.php    eigen activiteiten toevoegen, overzicht, detailpagina, afbeelding
+    CommunityController.php   feed, likes, reacties en meldingen
     SettingsController.php    instellingenpagina
     AccountController.php     profiel, wachtwoord, account verwijderen
   Models/
@@ -21,6 +22,7 @@ app/
     Challenge.php
     ChallengeCompletion.php
     Activity.php
+    ActivityReport.php
   Services/
     ChallengeService.php      90-minutenblokken, wissellimiet, XP toekennen
 bootstrap/app.php             redirects voor gast/ingelogd + CSRF-afhandeling
@@ -133,6 +135,12 @@ likes op activiteiten (PK `activity_id` + `user_id`, timestamps) en likes op rea
 `user_id`, timestamps). Alle rijen verwijderen mee bij hun ouder. Replies zijn één niveau diep en
 verdwijnen mee als de bovenliggende reactie wordt verwijderd.
 
+### `activity_reports`
+
+Elke gebruiker kan een activiteit van iemand anders eenmaal melden, met een reden en optionele toelichting
+(max. 500 tekens). Meldingen hebben de status `pending` of `dismissed`; ze verdwijnen mee als de activiteit
+of melder wordt verwijderd. De unieke combinatie (`activity_id`, `user_id`) voorkomt dubbele meldingen.
+
 ### `audit_logs`
 Logboek voor het admin-dashboard: `user_id` (FK → users, wordt `null` als het account verdwijnt), `action`
 (zie `AuditLog::ACTIONS`), `description`, `ip_address`, `created_at`. Schrijven via `AuditLog::record()`.
@@ -160,6 +168,7 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
   **alle** gebruikers (scope `Activity::forFeed()`), als card (`<x-community-card>`): afbeelding,
   like- en reactieknop, gebruikersnaam, beschrijving en datum.
 - Bij **meer dan 5** activiteiten verschijnt de link naar `/community` (`community.index`), 5 per pagina.
+- `POST /activiteiten/{activity}/melden` (`activities.report`) meldt een activiteit met een reden en optionele toelichting; eigen activiteiten melden kan niet.
 - `POST /activiteiten/{activity}/like` (`activities.like`) zet een like aan/uit (`activity_likes`).
 - `POST /reacties/{comment}/like` (`comments.like`) zet een like op een reactie of antwoord aan/uit (`activity_comment_likes`).
 - `POST /activiteiten/{activity}/reacties` (`activities.comment`) plaatst een reactie (max. 1000 tekens).

@@ -76,6 +76,32 @@
       {{ $activity->created_at->locale('nl')->translatedFormat('j F Y') }}
     </time>
 
+    @if ((int) session('activity_report_activity_id') === $activity->id)
+      <p class="mt-3 rounded-xl bg-teal-soft px-3 py-2 text-[12px] font-semibold text-teal-text" role="status">{{ session('activity_report_notice') }}</p>
+    @elseif ($activity->reported_by_viewer)
+      <p class="settings-description mt-3 text-[11px] font-semibold">Je hebt deze activiteit gemeld.</p>
+    @elseif ($activity->user_id !== auth()->id())
+      <details class="mt-2">
+        <summary class="w-fit cursor-pointer rounded-lg px-2 py-1 text-[11px] font-bold text-muted underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange">Activiteit melden</summary>
+        <form method="post" action="{{ route('activities.report', $activity) }}" class="account-surface mt-2 space-y-3 rounded-xl bg-[#f4f6f8] p-3">
+          @csrf
+          <label class="block">
+            <span class="settings-label mb-1.5 block text-[11px] font-semibold">Waarom meld je deze activiteit?</span>
+            <select name="reason" required class="account-input w-full rounded-xl border border-[#e5e8ec] bg-white px-3 py-2.5 text-[12px] font-semibold outline-none focus:border-orange focus-visible:ring-2 focus-visible:ring-orange/30">
+              @foreach (\App\Models\ActivityReport::REASONS as $reason => $label)
+                <option value="{{ $reason }}">{{ $label }}</option>
+              @endforeach
+            </select>
+          </label>
+          <label class="block">
+            <span class="settings-label mb-1.5 block text-[11px] font-semibold">Toelichting (optioneel)</span>
+            <textarea name="details" rows="2" maxlength="500" class="account-input w-full resize-y rounded-xl border border-[#e5e8ec] bg-white px-3 py-2.5 text-[12px] font-semibold outline-none focus:border-orange focus-visible:ring-2 focus-visible:ring-orange/30"></textarea>
+          </label>
+          <button type="submit" class="cursor-pointer rounded-xl bg-orange px-3.5 py-2 text-[11px] font-bold text-white transition hover:brightness-95 active:scale-95">Melding versturen</button>
+        </form>
+      </details>
+    @endif
+
     @if ($activity->comments->isNotEmpty())
       <div class="mt-3">
         <div class="settings-divider mb-3 h-px bg-[#eceef2]" aria-hidden="true"></div>

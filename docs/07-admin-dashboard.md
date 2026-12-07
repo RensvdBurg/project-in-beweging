@@ -9,11 +9,11 @@ admin/
   routes.php                  alle admin-routes (prefix /admin, namen admin.*)
   Http/Controllers/           DashboardController, UserController, ChallengeController, FriendshipController,
                               AnnouncementController,
-                              ActivityController, LogController
+                              ActivityController, ActivityReportController, LogController
   Http/Requests/              UserRequest, ChallengeRequest (validatie)
   Http/Middleware/            EnsureUserIsAdmin (alias "admin")
   Console/                    MakeAdminCommand (upmove:admin)
-  resources/views/            layout, dashboard, users/, challenges/, activities/, logs/, partials/
+  resources/views/            layout, dashboard, users/, challenges/, activities/, reports/, logs/, partials/
                               (in code: view('admin::users.index'), @include('admin::partials.field'))
   resources/css/admin.css     eigen Tailwind-bundel met de kleuren van de site + dark mode
   resources/js/admin.js       bevestigdialoog bij verwijderen + afbeeldingsvoorbeeld
@@ -28,6 +28,7 @@ de instellingenpagina.
 - **Laptop/desktop:** zijbalk links met de onderdelen, onderaan wie er is ingelogd, **Naar de app** (home)
   en **Uitloggen** (naar `/login`).
 - **Telefoon:** bovenbalk met een home- en een uitlogknop, daaronder de onderdelen als tabs.
+- **Meldingen:** openstaande activiteitsmeldingen staan op het dashboard en hebben een eigen overzicht.
 - **Terug-pijltje** linksboven naast de titel: op een overzicht terug naar het dashboard, bij bewerken of
   aanmaken terug naar het overzicht. Het dashboard zelf heeft geen pijltje.
 - Een pagina vult in de layout de secties `title`, `heading`, `subheading`, `back` (URL van het pijltje)
@@ -68,6 +69,8 @@ de instellingenpagina.
 | DELETE | `/admin/challenges/{challenge}` | `admin.challenges.destroy` | `ChallengeService::delete()` |
 | GET | `/admin/activiteiten` | `admin.activities.index` | activiteiten van iedereen + zoeken |
 | DELETE | `/admin/activiteiten/{activity}` | `admin.activities.destroy` | verwijderen (met afbeelding, likes, reacties) |
+| GET | `/admin/meldingen` | `admin.reports.index` | activiteitsmeldingen bekijken, filter op status |
+| PATCH | `/admin/meldingen/{report}/afwijzen` | `admin.reports.dismiss` | melding afwijzen |
 | GET/POST | `/admin/mededelingen`, `/admin/mededelingen/create` | `admin.announcements.index`/`create`/`store` | mededelingen bekijken en plaatsen |
 | GET/PUT/DELETE | `/admin/mededelingen/{announcement}`(`/edit`) | `admin.announcements.edit`/`update`/`destroy` | bewerken en verwijderen |
 | PATCH | `/admin/mededelingen/{announcement}/aan-uit` | `admin.announcements.toggle` | snel aan- of uitzetten |
@@ -82,6 +85,12 @@ de instellingenpagina.
   Uploaden kan (nog) niet.
 - Verwijderen: voltooiingen verdwijnen mee, verdiende XP blijft staan; wie de challenge open had,
   krijgt bij het volgende bezoek een nieuwe.
+
+## Activiteitsmeldingen
+
+- Gebruikers melden andermans activiteit vanuit de communitykaart; per gebruiker kan een activiteit één keer worden gemeld.
+- Het dashboard toont het aantal openstaande meldingen en de drie nieuwste. In **Meldingen** kan een beheerder een melding afwijzen of de activiteit verwijderen.
+- Verwijderen wist ook de bijbehorende meldingen, afbeelding, likes en reacties; afwijzen bewaart de melding in de afgewezen lijst.
 
 ## Grafieken (dashboard)
 

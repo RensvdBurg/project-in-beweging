@@ -7,8 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Reacties en likes op activiteiten (overgenomen uit `activity_post_comments`
-     * en `activity_post_likes` van de oude MySQL-database). Er is nog geen UI voor.
+     * Reacties en likes op activiteiten, overgenomen uit de oude MySQL-database.
      */
     public function up(): void
     {

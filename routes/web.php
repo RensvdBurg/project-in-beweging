@@ -40,6 +40,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/community', [CommunityController::class, 'index'])->name('community.index');
     Route::post('/activiteiten/{activity}/like', [CommunityController::class, 'like'])->whereNumber('activity')->name('activities.like');
+    Route::post('/reacties/{comment}/like', [CommunityController::class, 'likeComment'])->whereNumber('comment')->name('comments.like');
     Route::post('/activiteiten/{activity}/reacties', [CommunityController::class, 'comment'])->whereNumber('activity')->name('activities.comment');
     Route::delete('/reacties/{comment}', [CommunityController::class, 'destroyComment'])->whereNumber('comment')->name('comments.destroy');
 

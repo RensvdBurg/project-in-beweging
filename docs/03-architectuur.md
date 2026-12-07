@@ -113,9 +113,10 @@ Een gast die `/` opent, gaat naar `/login`; een ingelogde gebruiker die `/login`
 | image_path | string, nullable (pad op de `local`-schijf: `activities/{userId}/{uuid}.{ext}`) |
 | timestamps | |
 
-### `activity_comments` en `activity_likes`
-Reacties (`activity_id`, `user_id`, optioneel `parent_id` naar een reactie, `body` max. 1000, timestamps) en
-likes (PK `activity_id` + `user_id`, timestamps), beide met cascade delete. Replies zijn één niveau diep en
+### `activity_comments`, `activity_likes` en `activity_comment_likes`
+Reacties (`activity_id`, `user_id`, optioneel `parent_id` naar een reactie, `body` max. 1000, timestamps),
+likes op activiteiten (PK `activity_id` + `user_id`, timestamps) en likes op reacties (PK `comment_id` +
+`user_id`, timestamps). Alle rijen verwijderen mee bij hun ouder. Replies zijn één niveau diep en
 verdwijnen mee als de bovenliggende reactie wordt verwijderd.
 
 ### `audit_logs`
@@ -146,9 +147,12 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
   like- en reactieknop, gebruikersnaam, beschrijving en datum.
 - Bij **meer dan 5** activiteiten verschijnt de link naar `/community` (`community.index`), 5 per pagina.
 - `POST /activiteiten/{activity}/like` (`activities.like`) zet een like aan/uit (`activity_likes`).
+- `POST /reacties/{comment}/like` (`comments.like`) zet een like op een reactie of antwoord aan/uit (`activity_comment_likes`).
 - `POST /activiteiten/{activity}/reacties` (`activities.comment`) plaatst een reactie (max. 1000 tekens).
   Een optionele `parent_id` maakt er een reply op een reactie van. Replies zijn één niveau diep en verschijnen
-  onder de bovenliggende reactie. De knop **Beantwoorden** opent een klein replyveld met een slide-animatie.
+  onder de bovenliggende reactie. De knop **Beantwoorden** opent een klein replyveld met een slide-animatie;
+  er is maximaal één antwoordveld tegelijk open, ook tussen verschillende activiteitenkaarten.
+  Reacties en antwoorden hebben een eigen likeknop met teller (`activity_comment_likes`) die aan- en uitgezet kan worden.
   De kaart toont standaard de twee nieuwste reacties; **Zie meer** toont de rest in een scrollbare lijst.
   De reactie- en replyvelden klappen open via `resources/js/community.js`.
 - `DELETE /reacties/{comment}` (`comments.destroy`) verwijdert een reactie; alleen de schrijver (anders 403).

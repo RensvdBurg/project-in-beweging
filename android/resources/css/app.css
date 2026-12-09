@@ -1,0 +1,8 @@
+/*
+ * Styling van de app = styling van de website. resources/site/css/app.css is een kopie van
+ * resources/css/app.css van de site (scripts/sync-site.php); pas die op de site aan, niet hier.
+ */
+@import "../site/css/app.css";
+
+/* Klassen uit de eigen views van de app ook meenemen. */
+@source "../views";

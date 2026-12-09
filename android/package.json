@@ -1,0 +1,17 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "sync-site": "php scripts/sync-site.php",
+        "build": "php scripts/sync-site.php && vite build",
+        "dev": "php scripts/sync-site.php && vite"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "4.3.5",
+        "axios": "^1.13.0",
+        "laravel-vite-plugin": "^3.1",
+        "tailwindcss": "4.3.5",
+        "vite": "^8.0.0"
+    }
+}

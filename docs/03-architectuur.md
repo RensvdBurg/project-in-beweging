@@ -10,9 +10,11 @@
 app/
   Http/Controllers/
     AuthController.php        login, registratie, uitloggen
+    ProfileResetController.php tijdelijke profiel-resetlink
     HomeController.php        home-scherm
     ChallengeController.php   volgende challenge, challenge voltooien
     ActivityController.php    eigen activiteiten toevoegen, overzicht, detailpagina, afbeelding
+    CommunityController.php   feed, likes, reacties en meldingen
     SettingsController.php    instellingenpagina
     AccountController.php     profiel, wachtwoord, account verwijderen
   Models/
@@ -20,6 +22,7 @@ app/
     Challenge.php
     ChallengeCompletion.php
     Activity.php
+    ActivityReport.php
   Services/
     ChallengeService.php      90-minutenblokken, wissellimiet, XP toekennen
 bootstrap/app.php             redirects voor gast/ingelogd + CSRF-afhandeling
@@ -46,6 +49,9 @@ De favicon van de site en het admin-dashboard gebruikt `public/images/logo-icon.
 | GET | `/login` | `login` | guest | `AuthController@showLogin` |
 | POST | `/login` | `login.store` | guest | `AuthController@login` |
 | POST | `/register` | `register` | guest | `AuthController@register` |
+| GET | `/profiel-herstellen/{token}` | `profile-reset.show` | token + rate limit | profiel en wachtwoord aanpassen |
+| POST | `/profiel-herstellen/{token}` | `profile-reset.update` | token + rate limit | gegevens opslaan; token eenmalig verbruiken |
+| GET | `/profiel-herstellen-gereed` | `profile-reset.complete` | — | bevestiging na opslaan |
 | POST | `/logout` | `logout` | auth | `AuthController@logout` |
 | GET | `/` | `home` | auth | `HomeController` (`?screen=home\|ranglijst\|leren`) |
 | GET | `/leren/{challenge}` | `challenges.show` | auth | `ChallengeController@show` (beschrijvingspagina) |
@@ -84,6 +90,14 @@ Een gast die `/` opent, gaat naar `/login`; een ingelogde gebruiker die `/login`
 | seen_tours | json, nullable | rondleidingen die al zijn gezien (zie "Rondleiding") |
 | remember_token, timestamps | | Laravel-standaard |
 
+### Profiel-resetlink
+
+Een beheerder maakt vanuit het admin-gebruikersformulier een tijdelijke link aan. De token wordt alleen
+als SHA-256-hash opgeslagen in `profile_reset_tokens`, verloopt na dezelfde ingestelde termijn als de
+wachtwoord-reset (standaard 60 minuten) en kan maar één keer worden gebruikt. De link mag naam,
+gebruikersnaam, e-mailadres, geboortedatum, "Over mij" en wachtwoord aanpassen; XP en beheerdersrechten
+blijven buiten bereik. Een nieuwe link maakt eerder uitgegeven links ongeldig.
+
 ### `challenges`
 | Kolom | Type |
 |---|---|
@@ -121,6 +135,12 @@ likes op activiteiten (PK `activity_id` + `user_id`, timestamps) en likes op rea
 `user_id`, timestamps). Alle rijen verwijderen mee bij hun ouder. Replies zijn één niveau diep en
 verdwijnen mee als de bovenliggende reactie wordt verwijderd.
 
+### `activity_reports`
+
+Elke gebruiker kan een activiteit van iemand anders eenmaal melden, met een reden en optionele toelichting
+(max. 500 tekens). Meldingen hebben de status `pending` of `dismissed`; ze verdwijnen mee als de activiteit
+of melder wordt verwijderd. De unieke combinatie (`activity_id`, `user_id`) voorkomt dubbele meldingen.
+
 ### `audit_logs`
 Logboek voor het admin-dashboard: `user_id` (FK → users, wordt `null` als het account verdwijnt), `action`
 (zie `AuditLog::ACTIONS`), `description`, `ip_address`, `created_at`. Schrijven via `AuditLog::record()`.
@@ -148,6 +168,7 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
   **alle** gebruikers (scope `Activity::forFeed()`), als card (`<x-community-card>`): afbeelding,
   like- en reactieknop, gebruikersnaam, beschrijving en datum.
 - Bij **meer dan 5** activiteiten verschijnt de link naar `/community` (`community.index`), 5 per pagina.
+- `POST /activiteiten/{activity}/melden` (`activities.report`) meldt een activiteit met een reden en optionele toelichting; eigen activiteiten melden kan niet.
 - `POST /activiteiten/{activity}/like` (`activities.like`) zet een like aan/uit (`activity_likes`).
 - `POST /reacties/{comment}/like` (`comments.like`) zet een like op een reactie of antwoord aan/uit (`activity_comment_likes`).
 - `POST /activiteiten/{activity}/reacties` (`activities.comment`) plaatst een reactie (max. 1000 tekens).

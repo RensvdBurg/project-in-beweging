@@ -1,6 +1,7 @@
 <?php
 
 use Admin\Http\Controllers\ActivityController;
+use Admin\Http\Controllers\ActivityReportController;
 use Admin\Http\Controllers\AnnouncementController;
 use Admin\Http\Controllers\ChallengeController;
 use Admin\Http\Controllers\DashboardController;
@@ -20,11 +21,14 @@ Route::resource('gebruikers', UserController::class)
     ->except('show')
     ->parameters(['gebruikers' => 'user'])
     ->names('users');
+Route::post('/gebruikers/{user}/resetlink', [UserController::class, 'createProfileResetLink'])->name('users.profile-reset-link');
 
 Route::resource('challenges', ChallengeController::class)->except('show');
 
 Route::get('/activiteiten', [ActivityController::class, 'index'])->name('activities.index');
 Route::delete('/activiteiten/{activity}', [ActivityController::class, 'destroy'])->name('activities.destroy');
+Route::get('/meldingen', [ActivityReportController::class, 'index'])->name('reports.index');
+Route::patch('/meldingen/{report}/afwijzen', [ActivityReportController::class, 'dismiss'])->name('reports.dismiss');
 
 Route::resource('mededelingen', AnnouncementController::class)
     ->except('show')

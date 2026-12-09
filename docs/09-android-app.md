@@ -52,6 +52,15 @@ Regels voor code op de site, zodat de app blijft werken:
 - Klassen die de gegevens van een view bevatten, moeten in `App\Models` staan of in de lijst
   `allowedClasses()` in `android/app/Native/Bridge.php` (beveiliging: niets anders wordt uitgepakt).
 
+## Admin-dashboard
+
+Het admin-dashboard (map `admin/`) zit ook in de app en werkt precies zoals de rest: `AdminServiceProvider`
+registreert de admin-routes ook onder `/api/v1/app/admin` (middleware `app-bridge`, `auth`, `admin`), en
+`scripts/sync-site.php` kopieert `admin/resources/{views,css,js}` naar dezelfde paden in `android/` en
+`admin/routes.php` naar `android/routes/admin.php`. De app laadt die routes met prefix `admin` en namen
+`admin.*` en stuurt ze door via de brug; de views heten ook in de app `admin::…`. Beheerders zien in
+Instellingen dezelfde knop als op de site. Of iemand beheerder is, controleert alleen de site (anders 403).
+
 ## Eigenaardigheden van de WebView (NativePHP)
 
 Een paar dingen werken in de WebView van NativePHP anders dan in een browser. De app vangt ze op, zonder

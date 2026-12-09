@@ -42,3 +42,5 @@ Thumbs.db
 /app/Models
 /app/Support
 /app/Services
+/admin
+/routes/admin.php

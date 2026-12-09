@@ -12,7 +12,8 @@ tijdelijke accounts) en `../docs/09-android-app.md`.
 - **Schermen en logica horen op de site.** Een nieuw scherm of een wijziging maak je op de website; de app
   neemt het over via de sync en de brug. Pas de app alleen aan voor dingen die echt app-specifiek zijn.
 - **Gesynchroniseerde paden niet aanpassen** (`resources/views`, `resources/css`, `resources/js`,
-  `public/js`, `public/images`, `routes/site.php`, `app/Models`, `app/Support`, `app/Services`): dat is
+  `public/js`, `public/images`, `routes/site.php`, `app/Models`, `app/Support`, `app/Services`, `admin/`,
+  `routes/admin.php`): dat is
   een kopie van de website (`scripts/sync-site.php`, draait vanzelf bij `npm run build`) en staat in
   `.gitignore`.
 - Eigen code van de app: `app/Native` (brug, API, token), `app/Http`, `resources/app-views`,

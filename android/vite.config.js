@@ -14,7 +14,13 @@ const filesIn = (dir, extension) => readdirSync(dir)
 export default defineConfig({
     plugins: [
         laravel({
-            input: [...filesIn('resources/css', '.css'), ...filesIn('resources/js', '.js')],
+            input: [
+                ...filesIn('resources/css', '.css'),
+                ...filesIn('resources/js', '.js'),
+                // Admin-dashboard (ook van de site, zie scripts/sync-site.php)
+                ...filesIn('admin/resources/css', '.css'),
+                ...filesIn('admin/resources/js', '.js'),
+            ],
             refresh: true,
             hotFile: nativephpHotFile(),
             // Montserrat lokaal meebundelen (zelfde lettertype als de site, geen CDN nodig).

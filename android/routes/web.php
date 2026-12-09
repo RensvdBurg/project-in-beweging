@@ -20,7 +20,9 @@ use Illuminate\Support\Facades\Route;
 // Controllers van de site bestaan niet in de app: laat ze naar de brug wijzen, zodat
 // routes/site.php geladen kan worden (Laravel controleert invokable controllers meteen).
 spl_autoload_register(function (string $class): void {
-    if (str_starts_with($class, 'App\\Http\\Controllers\\') && ! class_exists($class, false)) {
+    $siteController = str_starts_with($class, 'App\\Http\\Controllers\\') || str_starts_with($class, 'Admin\\Http\\Controllers\\');
+
+    if ($siteController && ! class_exists($class, false)) {
         class_alias(BridgeController::class, $class);
     }
 });
@@ -29,6 +31,10 @@ spl_autoload_register(function (string $class): void {
 $before = array_map(spl_object_id(...), Route::getRoutes()->getRoutes());
 
 require __DIR__.'/site.php';
+
+// Admin-dashboard (routes/admin.php is een kopie van ../admin/routes.php), met dezelfde prefix en
+// namen als op de site. Of iemand beheerder is, controleert de site (anders 403).
+Route::middleware(['web', 'auth'])->prefix('admin')->name('admin.')->group(__DIR__.'/admin.php');
 
 $native = [
     'login' => [AuthController::class, 'showLogin'],

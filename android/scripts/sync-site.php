@@ -36,6 +36,13 @@ $shared = [
     'app/Models' => 'app/Models',
     'app/Support' => 'app/Support',
     'app/Services' => 'app/Services',
+
+    // Admin-dashboard (map admin/ van de site): views, CSS en JS op dezelfde paden, zodat
+    // @vite('admin/resources/…') werkt; de routes stuurt de app net als de rest door via de brug.
+    'admin/resources/views' => 'admin/resources/views',
+    'admin/resources/css' => 'admin/resources/css',
+    'admin/resources/js' => 'admin/resources/js',
+    'admin/routes.php' => 'routes/admin.php',
 ];
 
 if (! is_file($site.'/artisan') || ! is_dir($site.'/resources')) {

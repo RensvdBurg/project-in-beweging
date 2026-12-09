@@ -31,6 +31,13 @@ class AdminServiceProvider extends ServiceProvider
             ->name('admin.')
             ->group(__DIR__.'/routes.php');
 
+        // Dezelfde routes voor de Android-app (app-brug, zie App\Http\Middleware\AppBridge en
+        // docs/09-android-app.md): de app tekent de admin-views zelf, deze routes leveren de gegevens.
+        Route::middleware(['app-bridge', 'auth', 'admin'])
+            ->prefix('api/v1/app/admin')
+            ->name('bridge.admin.')
+            ->group(__DIR__.'/routes.php');
+
         if ($this->app->runningInConsole()) {
             $this->commands([MakeAdminCommand::class]);
         }

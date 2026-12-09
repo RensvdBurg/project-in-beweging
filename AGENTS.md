@@ -1,6 +1,7 @@
 # UpMove – richtlijnen voor AI-assistenten
 
-Laravel 13-website (voorlopig geen mobiele app en geen API). Alle UI-teksten en code-commentaar zijn in het
+Laravel 13-website met een API (`/api/v1`, zie `docs/08-api.md`) voor de Android-app die in de map
+`android/` komt. Alle UI-teksten en code-commentaar zijn in het
 **Nederlands**.
 
 Lees eerst `docs/03-architectuur.md` (routes, schema, bedrijfsregels) en `docs/04-styling.md`.
@@ -14,7 +15,9 @@ Lees eerst `docs/03-architectuur.md` (routes, schema, bedrijfsregels) en `docs/0
   (`settings-card`, `settings-divider`, …) op nieuwe kaarten.
 - De database is **MySQL** (lokaal: XAMPP, database `upmove`). De site draait via **Laravel Herd** op
   `https://project-in-beweging.test`. Controllers lezen en schrijven de database rechtstreeks met Eloquent;
-  er is geen API en geen SQLite. Schemawijzigingen altijd via een migratie; standaarddata (zoals challenges)
+  geen SQLite. De Android-app heeft geen eigen database en praat alleen via de API (Sanctum-tokens);
+  API-controllers staan in `app/Http/Controllers/Api/`, gedeelde logica in services (zoals `AuthService`),
+  JSON via `app/Http/Resources/`. Schemawijzigingen altijd via een migratie; standaarddata (zoals challenges)
   hoort in een migratie, niet (alleen) in een seeder.
 - Challenge-logica hoort in `app/Services/ChallengeService.php`, niet in controllers of views.
 - **Admin-dashboard: alle code in de map `admin/`** (namespace `Admin\`, views als `admin::…`, eigen

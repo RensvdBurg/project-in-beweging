@@ -1,8 +1,8 @@
 # 03 · Architectuur van de Laravel-versie
 
 > Alle gegevens staan in **MySQL** (lokaal: XAMPP, database `upmove`). De controllers hieronder lezen en
-> schrijven die rechtstreeks met Eloquent; de challenge-regels staan in `ChallengeService`. Er is (voorlopig)
-> geen API en geen mobiele app.
+> schrijven die rechtstreeks met Eloquent; de challenge-regels staan in `ChallengeService`. Voor de
+> Android-app is er een API onder `/api/v1` met Sanctum-tokens: zie `08-api.md`.
 
 ## Overzicht
 
@@ -198,6 +198,8 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
 - Inlogbeveiliging (zoals vroeger `login_rate_limits`): max. 5 mislukte pogingen per account en 30 per
   IP-adres per 15 minuten, via Laravels `RateLimiter` (cache-driver `database`). Een geslaagde login zet
   de teller van dat account terug.
+- De regels voor inloggen en registreren staan in `App\Services\AuthService`; de API (`Api\AuthController`)
+  gebruikt dezelfde service.
 - Bij een fout bij registreren blijven de ingevulde velden staan, behalve de wachtwoorden en het bezette
   of ongeldige e-mailadres/gebruikersnaam.
 

@@ -14,6 +14,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\HasApiTokens;
 
 /**
  * @property array<string, mixed>|null $settings Opgeslagen instellingen (JSON, via de 'array'-cast).
@@ -33,7 +34,25 @@ use Illuminate\Support\Facades\Storage;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
+
+    /**
+     * API-tokens (Android-app) opruimen: na een nieuw wachtwoord moet de app opnieuw inloggen,
+     * en bij het verwijderen van een account mogen er geen tokens achterblijven (de tabel
+     * heeft geen foreign key). Dit geldt overal: site, profiel-resetlink en admin-dashboard.
+     */
+    protected static function booted(): void
+    {
+        static::updated(function (User $user): void {
+            if ($user->wasChanged('password')) {
+                $user->tokens()->delete();
+            }
+        });
+
+        static::deleting(function (User $user): void {
+            $user->tokens()->delete();
+        });
+    }
 
     /**
      * @return array<string, string>

@@ -11,6 +11,9 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        // API voor de Android-app (tokens via Sanctum, geen sessie).
+        api: __DIR__.'/../routes/api.php',
+        apiPrefix: 'api/v1',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -19,9 +22,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('home'));
 
         // Wachtwoordvelden nooit trimmen (spaties tellen mee in een wachtwoord).
-        $middleware->trimStrings(except: ['password', 'confirmPassword', 'current_password', 'new_password', 'confirm_password']);
+        $middleware->trimStrings(except: ['password', 'confirmPassword', 'current_password', 'new_password', 'confirm_password', 'password_confirmation']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // De API geeft altijd JSON terug (ook bij 401, 404 of 429), ook als de app geen
+        // "Accept: application/json" meestuurt; nooit een redirect naar /login.
+        $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*') || $request->expectsJson());
+
         // Verlopen CSRF-token: geen kale 419-pagina, maar terug met een duidelijke melding
         // (zelfde meldingen als in de vanilla PHP-versie). Laravel zet de
         // TokenMismatchException vóór deze callback om naar een HttpException (419).

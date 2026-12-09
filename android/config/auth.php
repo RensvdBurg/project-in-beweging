@@ -38,8 +38,10 @@ return [
     */
 
     'guards' => [
+        // Geen sessie-login in de app: de gebruiker komt mee met elk antwoord van de app-brug
+        // (App\Native\Bridge zet hem met setUser). Zie AppServiceProvider.
         'web' => [
-            'driver' => 'session',
+            'driver' => 'upmove-bridge',
             'provider' => 'users',
         ],
     ],

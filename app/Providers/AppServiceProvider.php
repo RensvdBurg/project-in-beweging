@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Support\ViewGlobals;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Gegevens voor gedeelde views (zoals het bolletje in de navigatiebalk), zie ViewGlobals.
+        View::composer('components.footer-nav', fn (\Illuminate\View\View $view) => $view->with(ViewGlobals::for(auth()->user())));
+
         // API (routes/api.php): ingelogd 120 verzoeken per minuut per gebruiker.
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by('api:user:'.$request->user()?->id));
 

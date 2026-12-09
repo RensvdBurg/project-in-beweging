@@ -76,5 +76,5 @@ curl -k https://project-in-beweging.test/api/v1/me -H "Authorization: Bearer <to
 Gebruik een tijdelijk testaccount en verwijder het daarna (zie `AGENTS.md`).
 
 Een Android-emulator of telefoon kan `project-in-beweging.test` niet zelf bereiken. Draai voor de app
-`php artisan serve --port=8000` in de website; de emulator gebruikt dan `http://10.0.2.2:8000/api/v1`.
+`npm run api` in `android/` (proxy naar Herd); de emulator gebruikt dan `http://10.0.2.2:8000/api/v1`.
 Zie `09-android-app.md`.

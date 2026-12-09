@@ -255,7 +255,7 @@
           @endforeach
         </div>
 
-        @if ($communityActivityCount > \App\Http\Controllers\CommunityController::PER_PAGE)
+        @if ($communityActivityCount > \App\Models\Activity::PER_PAGE)
           <a
             href="{{ route('community.index') }}"
             class="settings-card group mt-4 flex items-center gap-3 rounded-[18px] bg-white p-4 shadow-[0_4px_14px_rgba(20,28,38,0.05)] transition hover:bg-[#fafbfc] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-orange">

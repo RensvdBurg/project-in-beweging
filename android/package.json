@@ -5,7 +5,8 @@
     "scripts": {
         "sync-site": "php scripts/sync-site.php",
         "build": "php scripts/sync-site.php && vite build",
-        "dev": "php scripts/sync-site.php && vite"
+        "dev": "php scripts/sync-site.php && vite",
+        "api": "node scripts/dev-proxy.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "4.3.5",

@@ -13,8 +13,8 @@ php artisan key:generate
 npm install
 php artisan native:install android
 
-# Elke keer: eerst de API (in de map erboven, aparte terminal)
-php artisan serve --port=8000
+# Elke keer: eerst de site bereikbaar maken voor de emulator (aparte terminal, Herd moet draaien)
+npm run api
 
 # Dan de app op de emulator (in android/)
 php artisan native:run android

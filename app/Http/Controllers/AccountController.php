@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -110,7 +111,11 @@ class AccountController extends Controller
         $user = $request->user();
         AuditLog::record('account_deleted', "{$user->username} heeft het eigen account verwijderd.");
 
-        Auth::logout();
+        // Met een token (Android-app, via de app-brug) is er geen sessie om uit te loggen.
+        if (Auth::guard() instanceof StatefulGuard) {
+            Auth::logout();
+        }
+
         $user->deleteAccount();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

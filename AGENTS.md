@@ -20,6 +20,9 @@ Lees eerst `docs/03-architectuur.md` (routes, schema, bedrijfsregels) en `docs/0
   API-controllers staan in `app/Http/Controllers/Api/`, gedeelde logica in services (zoals `AuthService`),
   JSON via `app/Http/Resources/`. Schemawijzigingen altijd via een migratie; standaarddata (zoals challenges)
   hoort in een migratie, niet (alleen) in een seeder.
+- De Android-app toont dezelfde views via de app-brug (`docs/09-android-app.md`): **geen databasequery's
+  in views** (gegevens via de controller, eager loaden), en ondertekende adressen relatief
+  (`absolute: false`). Een nieuw scherm hoeft dan niet apart voor de app gebouwd te worden.
 - Challenge-logica hoort in `app/Services/ChallengeService.php`, niet in controllers of views.
 - **Admin-dashboard: alle code in de map `admin/`** (namespace `Admin\`, views als `admin::…`, eigen
   `admin/resources/css/admin.css` en `admin/resources/js/admin.js`). Zet daar geen code van de site in, en

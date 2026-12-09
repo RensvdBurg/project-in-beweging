@@ -1,9 +1,7 @@
 <?php
 
-namespace App\Services;
+namespace App\Native;
 
-use App\Exceptions\ApiException;
-use App\Support\TokenStore;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -96,8 +94,8 @@ class UpMoveApi
         try {
             /** @var Response $response */
             $response = $request->{$method}($path, $data);
-        } catch (ConnectionException) {
-            throw new ApiException('Geen verbinding met UpMove. Controleer je internet en probeer het opnieuw.');
+        } catch (ConnectionException $exception) {
+            throw new ApiException('Geen verbinding met UpMove. Controleer je internet en probeer het opnieuw.', previous: $exception);
         }
 
         if ($response->status() === 401 && $authenticated) {

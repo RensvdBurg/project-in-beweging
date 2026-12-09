@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,8 +21,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Views van de website (gekopieerd door scripts/sync-site.php). Een view met dezelfde
-        // naam in resources/views van de app gaat voor (bijvoorbeeld layouts.app).
-        View::addLocation(resource_path('site/views'));
+        // Eigen views van de app (bijvoorbeeld errors.api) naast de views van de site.
+        View::addLocation(resource_path('app-views'));
+
+        // auth()->user() in de views = de gebruiker die de app-brug meestuurt (App\Native\Bridge).
+        // Zonder brug-antwoord (inlogscherm) is er niemand ingelogd.
+        Auth::viaRequest('upmove-bridge', fn () => null);
     }
 }

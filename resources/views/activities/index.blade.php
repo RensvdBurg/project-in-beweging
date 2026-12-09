@@ -113,7 +113,7 @@
                         @endforeach
                     </ul>
 
-                    @if ($activityCount > \App\Http\Controllers\ActivityController::PER_PAGE)
+                    @if ($activityCount > \App\Models\Activity::PER_PAGE)
                         <a
                             href="{{ route('activities.all') }}"
                             class="settings-card group mt-3 flex items-center gap-3 rounded-[18px] bg-white p-4 shadow-[0_4px_14px_rgba(20,28,38,0.05)] transition hover:bg-[#fafbfc] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-orange">

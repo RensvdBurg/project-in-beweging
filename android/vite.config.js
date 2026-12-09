@@ -1,18 +1,20 @@
+import { readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import { google } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
 import { nativephpMobile, nativephpHotFile } from './vendor/nativephp/mobile/resources/js/vite-plugin.js';
 
-// Gedeelde bestanden van de website staan in resources/site (scripts/sync-site.php).
+// CSS en JS komen van de website (scripts/sync-site.php zet ze in resources/css en resources/js).
+// Elk bestand daar is een ingang, zodat @vite(...) in de gedeelde views precies zo werkt als op de site.
+const filesIn = (dir, extension) => readdirSync(dir)
+    .filter((file) => file.endsWith(extension))
+    .map((file) => `${dir}/${file}`);
+
 export default defineConfig({
     plugins: [
         laravel({
-            input: [
-                'resources/css/app.css',
-                // Van de website
-                'resources/site/js/login.js',
-            ],
+            input: [...filesIn('resources/css', '.css'), ...filesIn('resources/js', '.js')],
             refresh: true,
             hotFile: nativephpHotFile(),
             // Montserrat lokaal meebundelen (zelfde lettertype als de site, geen CDN nodig).

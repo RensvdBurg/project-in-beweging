@@ -31,5 +31,14 @@ Thumbs.db
 /public/android-hot
 /public/ios-hot
 
-# Kopie van gedeelde bestanden uit de website ("composer sync-site", zie scripts/sync-site.php)
-/resources/site
+# Kopie van de website (scripts/sync-site.php): niet aanpassen, niet committen
+/resources/views
+/resources/css
+/resources/js
+/public/js
+/public/images
+/public/favicon.ico
+/routes/site.php
+/app/Models
+/app/Support
+/app/Services

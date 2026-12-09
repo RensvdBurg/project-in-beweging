@@ -1,32 +1,41 @@
 <?php
 
 /**
- * Kopieert gedeelde bestanden van de website (de map boven android/) naar
- * android/resources/site/, zodat de app dezelfde styling en schermen gebruikt.
+ * Kopieert de voorkant van de website (de map boven android/) naar de app, op dezelfde paden:
+ * views, CSS, JavaScript, afbeeldingen, routes en de modellen/hulpklassen die de views nodig
+ * hebben. Zo ziet en werkt de app precies als de site (zie ../docs/09-android-app.md).
  *
- * Draait vanzelf vóór "npm run build" en "npm run dev" (package.json), dus elke app-build
- * neemt de laatste versie van de site mee. Handmatig: "composer sync-site".
+ * Draait vanzelf bij "npm run build" en "npm run dev" (package.json), dus elke app-build neemt
+ * de laatste versie van de site mee. Handmatig: "composer sync-site".
  *
  * Waarom kopiëren en niet rechtstreeks verwijzen? Op de telefoon bestaat alleen de map
  * android/: alles wat de app nodig heeft, moet daarbinnen staan.
  *
- * Pas resources/site/ nooit met de hand aan: de wijziging verdwijnt bij de volgende sync.
- * Wil de app iets anders dan de site, zet dan een eigen bestand met dezelfde naam in
- * android/resources/views (die gaat voor, zie AppServiceProvider).
+ * De doelen hieronder zijn helemaal van de sync (ze staan in .gitignore): pas daar niets met
+ * de hand aan, de wijziging verdwijnt bij de volgende sync. Eigen code van de app staat in
+ * app/Native, app/Http, resources/app-views en routes/web.php.
  */
 $app = dirname(__DIR__);
 $site = dirname($app);
-$target = $app.'/resources/site';
 
-/** Bestanden en mappen van de site (pad vanaf de site) => pad in resources/site. */
+/** Pad op de site => pad in de app. */
 $shared = [
-    // Tailwind-thema en alle klassen van de site.
-    'resources/css/app.css' => 'css/app.css',
+    // Voorkant
+    'resources/views' => 'resources/views',
+    'resources/css' => 'resources/css',
+    'resources/js' => 'resources/js',
+    'public/js' => 'public/js',
+    'public/images' => 'public/images',
+    'public/favicon.ico' => 'public/favicon.ico',
 
-    // Aanmelden en registreren.
-    'resources/views/auth/login.blade.php' => 'views/auth/login.blade.php',
-    'resources/views/auth/partials' => 'views/auth/partials',
-    'resources/js/login.js' => 'js/login.js',
+    // Alle routes van de site (de app stuurt ze door via de app-brug, zie routes/web.php)
+    'routes/web.php' => 'routes/site.php',
+
+    // Klassen die de views gebruiken (modellen, constanten, hulpfuncties). In de app praten
+    // ze nooit met een database: de gegevens komen via de app-brug van de site.
+    'app/Models' => 'app/Models',
+    'app/Support' => 'app/Support',
+    'app/Services' => 'app/Services',
 ];
 
 if (! is_file($site.'/artisan') || ! is_dir($site.'/resources')) {
@@ -34,14 +43,21 @@ if (! is_file($site.'/artisan') || ! is_dir($site.'/resources')) {
     exit(1);
 }
 
-$removeDirectory = function (string $path) use (&$removeDirectory): void {
-    foreach (scandir($path) ?: [] as $item) {
-        if ($item === '.' || $item === '..') {
-            continue;
-        }
+$remove = function (string $path) use (&$remove): void {
+    if (is_file($path)) {
+        unlink($path);
 
-        $full = $path.'/'.$item;
-        is_dir($full) ? $removeDirectory($full) : unlink($full);
+        return;
+    }
+
+    if (! is_dir($path)) {
+        return;
+    }
+
+    foreach (scandir($path) ?: [] as $item) {
+        if ($item !== '.' && $item !== '..') {
+            $remove($path.'/'.$item);
+        }
     }
 
     rmdir($path);
@@ -69,11 +85,6 @@ $copy = function (string $from, string $to) use (&$copy): int {
     return 1;
 };
 
-// Eerst alles weg, zodat bestanden die op de site zijn verwijderd ook hier verdwijnen.
-if (is_dir($target)) {
-    $removeDirectory($target);
-}
-
 $total = 0;
 
 foreach ($shared as $from => $to) {
@@ -82,9 +93,12 @@ foreach ($shared as $from => $to) {
         exit(1);
     }
 
-    $total += $copy($site.'/'.$from, $target.'/'.$to);
+    // Eerst weg, zodat bestanden die op de site zijn verwijderd ook hier verdwijnen.
+    $remove($app.'/'.$to);
+    $total += $copy($site.'/'.$from, $app.'/'.$to);
 }
 
-file_put_contents($target.'/README.md', "Gekopieerd van de website door scripts/sync-site.php. Niet aanpassen.\n");
+// Oude plek van de kopie (vóór december 2026).
+$remove($app.'/resources/site');
 
-echo "sync-site: {$total} bestanden van de website gekopieerd naar resources/site.\n";
+echo "sync-site: {$total} bestanden van de website gekopieerd.\n";

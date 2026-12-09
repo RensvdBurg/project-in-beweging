@@ -35,6 +35,9 @@ class Activity extends Model
      */
     public const IMAGE_DISK = 'public';
 
+    /** Activiteiten per pagina (community, eigen overzicht); ook gebruikt in de views. */
+    public const PER_PAGE = 5;
+
     /**
      * @return BelongsTo<User, $this>
      */
@@ -103,6 +106,11 @@ class Activity extends Model
 
     public function imageUrl(): ?string
     {
+        // In de Android-app: vooraf uitgerekend door de site (zie bridgeAttributes()).
+        if (array_key_exists('bridge_image_url', $this->attributes)) {
+            return $this->attributes['bridge_image_url'];
+        }
+
         if ($this->image_path === null) {
             return null;
         }
@@ -113,7 +121,19 @@ class Activity extends Model
             return asset('storage/'.$this->image_path);
         }
 
-        return URL::signedRoute('activities.image', $this);
+        // Relatief ondertekend: hetzelfde adres werkt op de site en in de app (die de
+        // afbeelding dan via de site ophaalt).
+        return URL::signedRoute('activities.image', $this, absolute: false);
+    }
+
+    /**
+     * App-brug (App\Http\Middleware\AppBridge): waarden die alleen de site kan uitrekenen.
+     *
+     * @return array<string, mixed>
+     */
+    public function bridgeAttributes(): array
+    {
+        return ['bridge_image_url' => $this->imageUrl()];
     }
 
     protected static function booted(): void

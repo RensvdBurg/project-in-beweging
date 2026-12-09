@@ -20,7 +20,7 @@ use Illuminate\View\View;
  */
 class CommunityController extends Controller
 {
-    public const PER_PAGE = 5;
+    public const PER_PAGE = Activity::PER_PAGE;
 
     public function index(Request $request): View|RedirectResponse
     {

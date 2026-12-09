@@ -22,7 +22,7 @@ class ActivityController extends Controller
     /**
      * Aantal activiteiten in het overzicht en per pagina op de detailpagina.
      */
-    public const PER_PAGE = 5;
+    public const PER_PAGE = Activity::PER_PAGE;
 
     private const MAX_IMAGE_KILOBYTES = 10 * 1024;
 

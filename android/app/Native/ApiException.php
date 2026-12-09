@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Exceptions;
+namespace App\Native;
 
 use RuntimeException;
 
@@ -16,8 +16,9 @@ class ApiException extends RuntimeException
         string $message,
         public readonly int $status = 0,
         public readonly array $errors = [],
+        ?\Throwable $previous = null,
     ) {
-        parent::__construct($message, $status);
+        parent::__construct($message, $status, $previous);
     }
 
     /** Token ongeldig of verlopen: opnieuw inloggen. */

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Native;
 
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;

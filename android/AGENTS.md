@@ -6,16 +6,21 @@ tijdelijke accounts) en `../docs/09-android-app.md`.
 
 ## Regels
 
-- **Geen eigen gegevens in de app.** Alles gaat via de API van de website (`../routes/api.php`,
-  `../docs/08-api.md`). Nooit databasegegevens (MySQL) in deze map zetten. NativePHP maakt zelf een lege
-  SQLite-database aan; daar komen geen gebruikersgegevens in. Geen modellen, geen migraties.
-- **Alle API-verkeer via `App\Services\UpMoveApi`**, nooit `Http::` in controllers of views.
-- **Logica hoort op de server**, niet in de app. Nieuwe functie? Eerst een API-endpoint in de website
-  (met dezelfde service als de webcontroller), daarna het scherm in de app.
-- **`resources/site/` niet aanpassen**: dat is een kopie van de website (`scripts/sync-site.php`, draait
-  vanzelf bij `npm run build`). Moet een scherm van de site in de app werken? Voeg het toe aan `$shared` in
-  `scripts/sync-site.php` en geef de app-routes **dezelfde routenamen** als op de site. Wijkt de app af?
-  Zet een eigen view met dezelfde naam in `resources/views` (die gaat voor).
-- Styling komt van de site (`resources/css/app.css` importeert de kopie). Geen eigen kleuren verzinnen.
-- Het API-token staat versleuteld op het toestel (`App\Support\TokenStore`).
+- **Geen eigen gegevens in de app.** Alles gaat via de website: de app-brug (`/api/v1/app/…`, zie
+  `../docs/09-android-app.md`) en de API (`../docs/08-api.md`). Nooit databasegegevens (MySQL) in deze map.
+  NativePHP maakt zelf een lege SQLite-database aan; daar komen geen gebruikersgegevens in. Geen migraties.
+- **Schermen en logica horen op de site.** Een nieuw scherm of een wijziging maak je op de website; de app
+  neemt het over via de sync en de brug. Pas de app alleen aan voor dingen die echt app-specifiek zijn.
+- **Gesynchroniseerde paden niet aanpassen** (`resources/views`, `resources/css`, `resources/js`,
+  `public/js`, `public/images`, `routes/site.php`, `app/Models`, `app/Support`, `app/Services`): dat is
+  een kopie van de website (`scripts/sync-site.php`, draait vanzelf bij `npm run build`) en staat in
+  `.gitignore`.
+- Eigen code van de app: `app/Native` (brug, API, token), `app/Http`, `resources/app-views`,
+  `routes/web.php`, `bootstrap/app.php`, `config/`.
+- Alle verkeer met de site via `App\Native\Bridge` en `App\Native\UpMoveApi`; geen `Http::` in andere code
+  (uitzondering: `SiteImageController`).
+- Het API-token staat versleuteld op het toestel (`App\Native\TokenStore`).
+- Iets wat alleen in de WebView misgaat (zie "Eigenaardigheden van de WebView" in
+  `../docs/09-android-app.md`): oplossen in `resources/app-js/webview-fixes.js` of een middleware van de
+  app, niet in de gedeelde views of scripts van de site.
 - De map `nativephp/` is gegenereerd (`php artisan native:install android --force`): niet aanpassen.

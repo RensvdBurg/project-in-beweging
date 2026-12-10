@@ -40,6 +40,8 @@
 
     <title>@yield('title', 'UpMove')</title>
 
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-icon.svg') }}">
+
     <!-- ========================================= -->
     <!-- GLOBALE INSTELLINGEN -->
     <!-- Dark mode + werk/school instellingen. -->

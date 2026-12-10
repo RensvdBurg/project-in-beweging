@@ -24,6 +24,8 @@
             'icon' => 'M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v4m-4 3h8m-6-3h4v3'],
         ['route' => 'admin.activities.index', 'active' => 'admin.activities.*', 'label' => 'Activiteiten',
             'icon' => 'M4 16l4.5-4.5a2 2 0 0 1 2.8 0L16 16m-2-2 1.5-1.5a2 2 0 0 1 2.8 0L20 14M6 20h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z'],
+        ['route' => 'admin.reports.index', 'active' => 'admin.reports.*', 'label' => 'Meldingen',
+            'icon' => 'M5 3v18m0-16c3-2 5 2 8 0s5 2 8 0v11c-3 2-5-2-8 0s-5-2-8 0'],
         ['route' => 'admin.announcements.index', 'active' => 'admin.announcements.*', 'label' => 'Mededelingen',
             'icon' => 'M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Zm12-1.5a4 4 0 0 1 0 7M18.5 6a7.5 7.5 0 0 1 0 12'],
         ['route' => 'admin.friendships.index', 'active' => 'admin.friendships.*', 'label' => 'Vrienden',
@@ -44,6 +46,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="{{ $darkMode ? '#151920' : '#f7f8fa' }}">
     <title>@yield('title', 'Admin | UpMove')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-icon.svg') }}">
 
     @fonts
     @vite(['admin/resources/css/admin.css', 'admin/resources/js/admin.js'])

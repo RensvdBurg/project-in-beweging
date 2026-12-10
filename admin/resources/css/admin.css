@@ -111,6 +111,114 @@ html {
     border-color: #dc2626;
   }
 
+  .admin-glass-trigger {
+    border-color: rgb(255 255 255 / 78%);
+    background: linear-gradient(135deg, rgb(255 255 255 / 76%), rgb(255 255 255 / 52%));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 85%), 0 8px 22px rgb(20 28 38 / 8%);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+  }
+
+  .admin-filter-dropdown > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .admin-filter-dropdown > summary:focus-visible {
+    border-color: rgb(255 107 74 / 70%);
+    box-shadow: 0 0 0 3px rgb(255 107 74 / 18%), inset 0 1px 0 rgb(255 255 255 / 85%), 0 8px 22px rgb(20 28 38 / 8%);
+    outline: none;
+  }
+
+  .admin-filter-dropdown[open] > summary svg {
+    transform: rotate(180deg);
+  }
+
+  .admin-filter-dropdown > summary svg {
+    transition: transform 160ms ease;
+  }
+
+  .admin-glass-menu {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0.375rem;
+    border: 1px solid rgb(255 255 255 / 68%);
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgb(255 255 255 / 82%), rgb(255 255 255 / 62%));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 88%), 0 16px 38px rgb(20 28 38 / 14%);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    transform-origin: top;
+    animation: admin-glass-menu-in 160ms ease-out;
+  }
+
+  .admin-glass-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    cursor: pointer;
+    border-radius: 11px;
+    padding: 0.625rem 0.75rem;
+    color: #404752;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .admin-glass-option:hover,
+  .admin-glass-option:focus-within {
+    background: rgb(255 255 255 / 76%);
+    color: #20242a;
+  }
+
+  .admin-glass-option:focus-within {
+    box-shadow: 0 0 0 2px rgb(255 107 74 / 38%);
+  }
+
+  .admin-glass-check {
+    opacity: 0;
+    transition: opacity 140ms ease;
+  }
+
+  .admin-glass-option.is-active {
+    background: rgb(255 107 74 / 12%);
+    color: #c94c32;
+    font-weight: 700;
+  }
+
+  .admin-glass-option.is-active .admin-glass-check {
+    opacity: 1;
+  }
+
+  @keyframes admin-glass-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .admin-filter-dropdown > summary svg,
+    .admin-glass-option,
+    .admin-glass-check {
+      transition: none;
+    }
+
+    .admin-glass-menu {
+      animation: none;
+    }
+  }
+
   /* Knoppen */
   .admin-btn {
     display: inline-flex;
@@ -351,6 +459,37 @@ html.upmove-dark .admin-body {
     border-color: #3c4654;
     background: #2a313c;
     color: #f4f5f7;
+  }
+
+  html.upmove-dark .admin-glass-trigger {
+    border-color: rgb(255 255 255 / 14%);
+    background: linear-gradient(135deg, rgb(53 62 76 / 82%), rgb(42 49 60 / 72%));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 8px 22px rgb(0 0 0 / 20%);
+  }
+
+  html.upmove-dark .admin-filter-dropdown > summary:focus-visible {
+    box-shadow: 0 0 0 3px rgb(255 107 74 / 22%), inset 0 1px 0 rgb(255 255 255 / 8%), 0 8px 22px rgb(0 0 0 / 20%);
+  }
+
+  html.upmove-dark .admin-glass-menu {
+    border-color: rgb(255 255 255 / 12%);
+    background: linear-gradient(145deg, rgb(47 55 68 / 94%), rgb(32 38 48 / 88%));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 18px 40px rgb(0 0 0 / 38%);
+  }
+
+  html.upmove-dark .admin-glass-option {
+    color: #d7dce5;
+  }
+
+  html.upmove-dark .admin-glass-option:hover,
+  html.upmove-dark .admin-glass-option:focus-within {
+    background: rgb(255 255 255 / 9%);
+    color: #ffffff;
+  }
+
+  html.upmove-dark .admin-glass-option.is-active {
+    background: rgb(255 107 74 / 18%);
+    color: #ffad99;
   }
 
   html.upmove-dark .admin-btn-secondary {

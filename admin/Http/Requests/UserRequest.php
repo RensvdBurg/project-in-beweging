@@ -8,7 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Gebruiker aanmaken of bewerken in het admin-dashboard.
- * Dezelfde regels als bij registreren; het wachtwoord is bij bewerken optioneel.
+ * Gebruikersgegevens valideren bij aanmaken; bewerken wijzigt alleen de beheerdersrechten.
  */
 class UserRequest extends FormRequest
 {
@@ -22,13 +22,17 @@ class UserRequest extends FormRequest
      */
     public function rules(): array
     {
-        $editing = $this->route('user') instanceof User;
+        if ($this->route('user') instanceof User) {
+            return [
+                'is_admin' => ['nullable', 'boolean'],
+            ];
+        }
 
         return [
             'full_name' => ['required', 'string', 'max:150'],
             'username' => ['bail', 'required', 'string', 'regex:/\A[A-Za-z0-9_.-]{3,30}\z/', $this->uniqueIgnoringCase('username')],
             'email' => ['bail', 'required', 'string', 'email', 'max:254', $this->uniqueIgnoringCase('email')],
-            'password' => [$editing ? 'nullable' : 'required', function (string $attribute, mixed $value, Closure $fail): void {
+            'password' => ['required', function (string $attribute, mixed $value, Closure $fail): void {
                 // Bytes tellen, net als bij registreren: bcrypt kapt af na 72 bytes.
                 if (! is_string($value) || strlen($value) < 8 || strlen($value) > 72) {
                     $fail('Kies een wachtwoord van minimaal 8 en maximaal 72 letters.');

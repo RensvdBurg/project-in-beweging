@@ -65,7 +65,8 @@ De aanmeldpagina is bewust altijd licht (`.auth-page`).
 Het admin-dashboard gebruikt een eigen CSS-bundel, maar laadt dezelfde lokaal gebundelde Montserrat-fonts
 en dezelfde lettertypefamilie als de site. De donkere variant gebruikt eveneens `upmove-dark`; kaarten,
 formulieren, statuskleuren en de bevestigingsdialoog zijn in `admin/resources/css/admin.css` afgestemd op
-het donkere palet.
+het donkere palet. Het filter op de meldingenpagina gebruikt `.admin-glass-trigger` en `.admin-glass-menu`
+voor een transparant dropdownmenu met een bijpassende dark-modevariant.
 
 ## Mobiel
 

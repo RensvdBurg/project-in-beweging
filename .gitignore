@@ -29,3 +29,7 @@ Thumbs.db
 /public/ios-hot
 /public/android-hot
 /work
+
+# Sleutel van het Firebase-serviceaccount (pushmeldingen): nooit committen
+/firebase-service-account*.json
+/storage/firebase/

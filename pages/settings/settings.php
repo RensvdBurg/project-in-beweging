@@ -19,8 +19,8 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-require_once __DIR__ . '/../../database/database.php';
-require_once __DIR__ . '/../../database/user-settings.php';
+require_once __DIR__.'/../../database/database.php';
+require_once __DIR__.'/../../database/user-settings.php';
 
 $userSettingsData = getUserSettings(
     getDatabaseConnection(),
@@ -46,7 +46,7 @@ $isReturningToSettingsPage = ($_GET['transition'] ?? null) === 'back';
 
     <meta name="theme-color" content="#f7f8fa" id="theme-color">
 
-    <script defer src="/project-in-beweging/assets/js/page-entry.js?v=<?= filemtime(__DIR__ . '/../../assets/js/page-entry.js') ?>"></script>
+    <script defer src="/project-in-beweging/assets/js/page-entry.js?v=<?= filemtime(__DIR__.'/../../assets/js/page-entry.js') ?>"></script>
 
     <title>Instellingen | UpMove</title>
 
@@ -54,8 +54,8 @@ $isReturningToSettingsPage = ($_GET['transition'] ?? null) === 'back';
     <!-- Tailwind CSS -->
     <link
         rel="stylesheet"
-        href="/project-in-beweging/css/output.css?v=<?= filemtime(__DIR__ . '/../../css/output.css') ?>">
-    <?php $settingsTransitionCss = __DIR__ . '/../../assets/css/settings-page-transition.css'; ?>
+        href="/project-in-beweging/css/output.css?v=<?= filemtime(__DIR__.'/../../css/output.css') ?>">
+    <?php $settingsTransitionCss = __DIR__.'/../../assets/css/settings-page-transition.css'; ?>
     <link
         rel="stylesheet"
         href="/project-in-beweging/assets/css/settings-page-transition.css?v=<?= filemtime($settingsTransitionCss) ?>">
@@ -79,7 +79,7 @@ $isReturningToSettingsPage = ($_GET['transition'] ?? null) === 'back';
             'UTF-8'
         ) ?>">
     <script
-        src="/project-in-beweging/assets/js/app-settings.js?v=<?= filemtime(__DIR__ . '/../../assets/js/app-settings.js') ?>"></script>
+        src="/project-in-beweging/assets/js/app-settings.js?v=<?= filemtime(__DIR__.'/../../assets/js/app-settings.js') ?>"></script>
 
 </head>
 
@@ -281,9 +281,9 @@ $isReturningToSettingsPage = ($_GET['transition'] ?? null) === 'back';
                                     6 => 'Za',
                                     0 => 'Zo',
                                 ];
-                                foreach ($workWeekdays as $dayNumber => $dayLabel):
-                                    $isWorkday = in_array($dayNumber, [1, 2, 3, 4, 5], true);
-                                ?>
+foreach ($workWeekdays as $dayNumber => $dayLabel) {
+    $isWorkday = in_array($dayNumber, [1, 2, 3, 4, 5], true);
+    ?>
                                     <div class="grid grid-cols-[2.25rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2">
                                         <label class="cursor-pointer">
                                             <input type="checkbox" class="work-day peer sr-only"
@@ -309,7 +309,7 @@ $isReturningToSettingsPage = ($_GET['transition'] ?? null) === 'back';
                                                 data-day="<?= $dayNumber ?>" value="17:00">
                                         </div>
                                     </div>
-                                <?php endforeach; ?>
+                                <?php } ?>
                             </div>
                         </div>
 
@@ -410,9 +410,9 @@ $isReturningToSettingsPage = ($_GET['transition'] ?? null) === 'back';
 
         <?php
 
-        require_once __DIR__ . '/../../components/footer.php';
+        require_once __DIR__.'/../../components/footer.php';
 
-        ?>
+?>
 
 
     </div>
@@ -420,7 +420,7 @@ $isReturningToSettingsPage = ($_GET['transition'] ?? null) === 'back';
 
 
     <script
-        src="/project-in-beweging/assets/js/settings-page.js?v=<?= filemtime(__DIR__ . '/../../assets/js/settings-page.js') ?>"></script>
+        src="/project-in-beweging/assets/js/settings-page.js?v=<?= filemtime(__DIR__.'/../../assets/js/settings-page.js') ?>"></script>
 
 
 </body>

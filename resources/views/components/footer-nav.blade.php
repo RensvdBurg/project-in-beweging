@@ -3,7 +3,8 @@
   $isSettingsPage = request()->routeIs('settings', 'account');
 
   // Openstaande vriendschapsverzoeken: rood bolletje op het bekericoon (Ranglijst).
-  $friendRequestBadge = auth()->check() ? app(\App\Services\FriendService::class)->incomingCount(auth()->user()) : 0;
+  // Komt van App\Support\ViewGlobals (view composer op de site, app-brug in de app).
+  $friendRequestBadge = (int) ($friendRequestBadge ?? 0);
   $friendRequestLabel = $friendRequestBadge === 1 ? '1 vriendschapsverzoek' : $friendRequestBadge.' vriendschapsverzoeken';
 
   $allowedScreens = ['home', 'ranglijst', 'leren', 'stats'];

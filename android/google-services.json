@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1051163408353",
+    "project_id": "upmove-31d35",
+    "storage_bucket": "upmove-31d35.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1051163408353:android:19e8bab8c9aec36b6e84a0",
+        "android_client_info": {
+          "package_name": "nl.upmove.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDCqaBKN0gZ4jDrvSzMhY-hEmX0Lh-umUw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

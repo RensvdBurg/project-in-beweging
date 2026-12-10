@@ -24,7 +24,7 @@ Route::middleware('guest')->group(function () {
 Route::get('/activiteiten/{activity}/afbeelding', [ActivityController::class, 'image'])
     ->name('activities.image')
     ->whereNumber('activity')
-    ->middleware('signed')
+    ->middleware('signed:relative')
     ->withoutMiddleware('web');
 
 Route::get('/profiel-herstellen/{token}', [ProfileResetController::class, 'show'])

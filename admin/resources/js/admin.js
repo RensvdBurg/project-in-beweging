@@ -1,5 +1,43 @@
 // Admin-dashboard: bevestiging bij verwijderen en voorbeeld van de challenge-afbeelding.
 (() => {
+    // ===== Filter op activiteitsmeldingen =====
+    const reportFilter = document.querySelector('[data-admin-report-filter]');
+
+    if (reportFilter instanceof HTMLFormElement) {
+        const dropdown = reportFilter.querySelector('[data-admin-report-filter-dropdown]');
+        const currentLabel = dropdown?.querySelector('[data-admin-report-filter-current]');
+        const summary = dropdown?.querySelector('summary');
+        const options = reportFilter.querySelectorAll('[data-admin-report-filter-option]');
+
+        options.forEach((option) => {
+            if (!(option instanceof HTMLInputElement)) {
+                return;
+            }
+
+            option.addEventListener('change', () => {
+                if (!option.checked || !currentLabel || !(summary instanceof HTMLElement)) {
+                    return;
+                }
+
+                const label = option.dataset.label;
+
+                if (!label) {
+                    return;
+                }
+
+                currentLabel.textContent = label;
+                summary.setAttribute('aria-label', `Toon meldingen: ${label}`);
+                options.forEach((candidate) => {
+                    if (!(candidate instanceof HTMLInputElement)) {
+                        return;
+                    }
+
+                    candidate.closest('.admin-glass-option')?.classList.toggle('is-active', candidate.checked);
+                });
+            });
+        });
+    }
+
     // ===== Bevestigen =====
     // Formulieren met data-confirm vragen eerst om bevestiging in een <dialog>.
     // Zonder JavaScript wordt het formulier gewoon verstuurd.

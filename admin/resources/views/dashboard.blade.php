@@ -53,6 +53,31 @@
         </p>
     </section>
 
+    <section class="admin-card mb-8 overflow-hidden" aria-labelledby="activity-reports-title">
+        <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+            <div>
+                <h2 id="activity-reports-title" class="text-[15px] font-extrabold">Activiteitsmeldingen</h2>
+                <p class="admin-muted mt-1 text-[12px]">
+                    {{ $pendingActivityReports }} openstaande {{ $pendingActivityReports === 1 ? 'melding' : 'meldingen' }}
+                </p>
+            </div>
+            <a href="{{ route('admin.reports.index') }}" class="admin-btn admin-btn-primary">Alle meldingen</a>
+        </div>
+        <ul>
+            @forelse ($latestActivityReports as $report)
+                <li class="admin-row px-5 py-3">
+                    <span class="block text-[13px] font-bold">{{ $report->activity->title }}</span>
+                    <span class="admin-muted block text-[11px]">
+                        Gemeld door {{ $report->reporter->username }} ·
+                        {{ \App\Models\ActivityReport::REASONS[$report->reason] ?? $report->reason }}
+                    </span>
+                </li>
+            @empty
+                <li class="admin-muted px-5 pb-5 text-[12px]">Er zijn geen openstaande meldingen.</li>
+            @endforelse
+        </ul>
+    </section>
+
     {{-- Grafieken: activiteit over de afgelopen tijd. --}}
     <div class="mb-8 grid gap-6 lg:grid-cols-2">
         @include('admin::partials.bar-chart', [

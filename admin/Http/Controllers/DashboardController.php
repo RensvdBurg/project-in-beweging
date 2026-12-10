@@ -3,6 +3,7 @@
 namespace Admin\Http\Controllers;
 
 use App\Models\Activity;
+use App\Models\ActivityReport;
 use App\Models\AuditLog;
 use App\Models\Challenge;
 use App\Models\ChallengeCompletion;
@@ -37,6 +38,14 @@ class DashboardController
             'completionsPerWeek' => $this->completionsPerWeek(),
             'latestUsers' => User::query()->latest()->latest('id')->limit(5)->get(['id', 'username', 'full_name', 'email', 'created_at']),
             'latestLogs' => AuditLog::query()->with('user:id,username')->latest()->latest('id')->limit(8)->get(),
+            'pendingActivityReports' => ActivityReport::query()->where('status', ActivityReport::PENDING)->count(),
+            'latestActivityReports' => ActivityReport::query()
+                ->where('status', ActivityReport::PENDING)
+                ->with(['activity:id,title', 'reporter:id,username'])
+                ->latest()
+                ->latest('id')
+                ->limit(3)
+                ->get(),
         ]);
     }
 

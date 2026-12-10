@@ -18,6 +18,13 @@ use Illuminate\Support\Facades\Storage;
 /**
  * @property array<string, mixed>|null $settings Opgeslagen instellingen (JSON, via de 'array'-cast).
  * @property list<string>|null $seen_tours Rondleidingen die al zijn gezien (zie App\Support\Tours).
+ * @property int $id
+ * @property string $email
+ * @property string $username
+ * @property string $password
+ * @property string $full_name
+ * @property string $about_me
+ * @property int $xp
  * @property bool $is_admin Mag het admin-dashboard openen (niet mass-assignable).
  * @property Carbon|null $birth_date Geboortedatum (via de 'date'-cast).
  */

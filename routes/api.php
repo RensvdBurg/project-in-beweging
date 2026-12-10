@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PushTokenController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -17,4 +18,6 @@ Route::middleware('throttle:api-guest')->group(function () {
 Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('/me', [AuthController::class, 'me'])->name('api.me');
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
+    Route::post('/push-token', [PushTokenController::class, 'store'])->name('api.push-token.store');
+    Route::delete('/push-token', [PushTokenController::class, 'destroy'])->name('api.push-token.destroy');
 });

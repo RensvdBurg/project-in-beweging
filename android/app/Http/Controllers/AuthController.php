@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Native\ApiException;
+use App\Native\PushRegistration;
 use App\Native\UpMoveApi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ class AuthController extends Controller
         ]);
     }
 
-    public function login(Request $request, UpMoveApi $api): RedirectResponse
+    public function login(Request $request, UpMoveApi $api, PushRegistration $push): RedirectResponse
     {
         try {
             $api->login($this->string($request, 'email'), $this->string($request, 'password', trim: false));
@@ -37,11 +38,12 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+        $push->enroll();
 
         return redirect()->route('home');
     }
 
-    public function register(Request $request, UpMoveApi $api): RedirectResponse
+    public function register(Request $request, UpMoveApi $api, PushRegistration $push): RedirectResponse
     {
         // Zelfde formulier als op de site: geboortedatum in drie keuzelijsten.
         $day = filter_var($request->input('day'), FILTER_VALIDATE_INT);
@@ -75,6 +77,7 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+        $push->enroll();
 
         return redirect()->route('home');
     }

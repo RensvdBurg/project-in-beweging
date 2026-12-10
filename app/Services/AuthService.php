@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Http\Controllers\AuthController;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Rules\NoProfanity;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
@@ -82,8 +83,8 @@ class AuthService
         return Validator::make($input, [
             // Bij registreren bewust niet zeggen wélke van de twee al bestaat.
             'email' => ['bail', 'required', 'string', 'email', 'max:254', AuthController::uniqueIgnoringCase('email', message: AuthController::TAKEN_MESSAGE)],
-            'username' => ['bail', 'required', 'string', 'regex:/\A[A-Za-z0-9_.-]{3,30}\z/', AuthController::uniqueIgnoringCase('username', message: AuthController::TAKEN_MESSAGE)],
-            'full_name' => ['required', 'string', 'max:150'],
+            'username' => ['bail', 'required', 'string', 'regex:/\A[A-Za-z0-9_.-]{3,30}\z/', new NoProfanity(NoProfanity::USERNAME_MESSAGE), AuthController::uniqueIgnoringCase('username', message: AuthController::TAKEN_MESSAGE)],
+            'full_name' => ['required', 'string', 'max:150', new NoProfanity],
             'password' => ['bail', 'required', AuthController::passwordBytes()],
             'password_confirmation' => ['same:password'],
             'birth_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today', 'after:'.now()->subYears(110)->toDateString()],
@@ -95,6 +96,7 @@ class AuthService
             'username.required' => AuthController::USERNAME_MESSAGE,
             'username.string' => AuthController::USERNAME_MESSAGE,
             'username.regex' => AuthController::USERNAME_MESSAGE,
+            'full_name.'.NoProfanity::class => NoProfanity::NAME_MESSAGE,
             'full_name.*' => 'Vul een naam van maximaal 150 tekens in.',
             'password.required' => AuthController::PASSWORD_MESSAGE,
             'password_confirmation.same' => 'Wachtwoorden komen niet overeen.',

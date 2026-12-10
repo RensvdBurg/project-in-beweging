@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Activity;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Rules\NoProfanity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -71,8 +72,8 @@ class ActivityController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validator = Validator::make($request->all(), [
-            'title' => ['required', 'string', 'max:150'],
-            'description' => ['required', 'string', 'max:2000'],
+            'title' => ['required', 'string', 'max:150', new NoProfanity],
+            'description' => ['required', 'string', 'max:2000', new NoProfanity],
             'image' => ['nullable', 'file', 'mimetypes:'.implode(',', array_keys(self::IMAGE_MIME_TYPES)), 'max:'.self::MAX_IMAGE_KILOBYTES],
         ], [
             'title.required' => 'Vul een titel in.',

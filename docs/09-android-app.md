@@ -61,6 +61,59 @@ registreert de admin-routes ook onder `/api/v1/app/admin` (middleware `app-bridg
 `admin.*` en stuurt ze door via de brug; de views heten ook in de app `admin::…`. Beheerders zien in
 Instellingen dezelfde knop als op de site. Of iemand beheerder is, controleert alleen de site (anders 403).
 
+## App-icoon
+
+`android/public/icon.png` (1024×1024) is het app-icoon; NativePHP maakt daar bij elke build
+(`native:run`) alle Android-formaten van. Het is het UpMove-logo (`public/images/logo-icon.svg` van de
+site) als vol oranje vlak zonder ronde hoeken: Android geeft het icoon zelf de vorm, en zo blijft er geen
+witte rand over van de (witte) achtergrondlaag. Bron: `android/resources/app-icon/icon.svg`. Aanpassen?
+Wijzig de SVG en maak de PNG opnieuw (bijv. met Chrome: `chrome --headless --screenshot=public/icon.png
+--window-size=1024,1024 icon.svg`).
+
+## Pushmeldingen
+
+De app krijgt pushmeldingen via Firebase Cloud Messaging (FCM), **alleen binnen de werk-/schooltijden**
+uit de instellingen (de dagen in `workDays`, de tijden van die dag in `workSchedule`):
+
+- **Nieuwe opdracht**: bij het begin van elk challenge-blok (elke 90 minuten).
+- **Herinnering**: elke *herinneringsfrequentie* minuten na de begintijd (bijv. 08:30 + 45 = 09:15).
+- Vallen beide in dezelfde minuut, dan alleen "nieuwe opdracht". Een tik op de melding opent home.
+
+| Kant | Wat |
+|---|---|
+| Site | `App\Services\PushScheduleService` (wie, wanneer), `PushNotificationService` (versturen via FCM HTTP v1, ongeldige tokens opruimen), commando `upmove:push` (elke minuut via de planner), tabel `push_tokens`, `POST/DELETE /api/v1/push-token` |
+| App | `App\Native\PushRegistration`: na inloggen/registreren toestemming vragen en het FCM-token naar de site sturen (event `TokenGenerated`); bij terugkeer in de app opnieuw aanmelden |
+
+### Instellen (eenmalig)
+
+1. **Firebase-project** (gratis) op console.firebase.google.com. Voeg een Android-app toe met de
+   package-naam van de app (`NATIVEPHP_APP_ID`, bijv. `nl.upmove.app`) en download `google-services.json`
+   naar `android/` (naast `composer.json`).
+2. **Plugin in de app**: de gratis plugin `fatlum/nativephp-push` (MIT). Die levert alleen het
+   Android-deel (Kotlin + Firebase-SDK) bij de push-API die al in NativePHP zit; onze code
+   (`PushRegistration`) gebruikt die API. In `android/`:
+   ```bash
+   composer require fatlum/nativephp-push:^0.1.4
+   php artisan vendor:publish --tag=nativephp-plugins-provider
+   php artisan native:plugin:register fatlum/nativephp-push
+   php artisan native:plugin:list
+   php artisan native:run android
+   ```
+   De plugin eist `APS_ENVIRONMENT` in `android/.env` (alleen voor iOS; staat al in `.env.example`
+   op `development`), anders stopt de build met "Missing required plugin secrets".
+   Niet samen met de betaalde `nativephp/mobile-firebase` installeren (zelfde bridge-functies).
+   `config/push.php` staat alleen het event van de plugin zelf toe (beveiliging). Zonder plugin doet
+   `PushRegistration` niets en werkt de app gewoon. Zonder `google-services.json` stopt de build.
+3. **Sleutel op de server**: Firebase Console → Projectinstellingen → Serviceaccounts → "Nieuwe
+   privésleutel genereren". Zet het JSON-bestand buiten git (bijv. `storage/firebase/service-account.json`,
+   staat in `.gitignore`) en in `.env`: `FIREBASE_CREDENTIALS=` met het volledige pad. Zonder sleutel wordt
+   er niets verstuurd.
+4. **Planner laten draaien**: lokaal `php artisan schedule:work` (terminal open laten); op de server een
+   cronjob `* * * * * php artisan schedule:run`.
+
+Testen: `php artisan upmove:push --test=<gebruikersnaam>` stuurt direct een testmelding naar de
+toestellen van die gebruiker (met een testaccount, nooit een echt account).
+
 ## Eigenaardigheden van de WebView (NativePHP)
 
 Een paar dingen werken in de WebView van NativePHP anders dan in een browser. De app vangt ze op, zonder

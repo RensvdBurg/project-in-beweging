@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Rules\NoProfanity;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -34,14 +35,15 @@ class ProfileResetController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'full_name' => ['required', 'string', 'max:150'],
-            'username' => ['bail', 'required', 'string', 'regex:/\A[A-Za-z0-9_.-]{3,30}\z/', AuthController::uniqueIgnoringCase('username', $user->id)],
+            'full_name' => ['required', 'string', 'max:150', new NoProfanity],
+            'username' => ['bail', 'required', 'string', 'regex:/\A[A-Za-z0-9_.-]{3,30}\z/', new NoProfanity(NoProfanity::USERNAME_MESSAGE), AuthController::uniqueIgnoringCase('username', $user->id)],
             'email' => ['bail', 'required', 'string', 'email', 'max:254', AuthController::uniqueIgnoringCase('email', $user->id)],
             'birth_date' => ['required', 'date', 'before_or_equal:today', 'after:'.now()->subYears(110)->toDateString()],
-            'about_me' => ['nullable', 'string', 'max:500'],
+            'about_me' => ['nullable', 'string', 'max:500', new NoProfanity],
             'password' => ['required', AuthController::passwordBytes()],
             'confirm_password' => ['required', 'same:password'],
         ], [
+            'full_name.'.NoProfanity::class => NoProfanity::NAME_MESSAGE,
             'full_name.*' => 'Vul een naam van maximaal 150 tekens in.',
             'username.required' => AuthController::USERNAME_MESSAGE,
             'username.regex' => AuthController::USERNAME_MESSAGE,

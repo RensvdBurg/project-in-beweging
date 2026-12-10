@@ -74,6 +74,14 @@ class UpMoveApi
     }
 
     /**
+     * FCM-token van dit toestel aanmelden voor pushmeldingen (zie App\Native\PushRegistration).
+     */
+    public function registerPushToken(string $token): void
+    {
+        $this->send('post', '/push-token', ['token' => $token, 'platform' => 'android']);
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */

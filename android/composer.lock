@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "24643b4b2a088b9e56f59514d1edaa55",
+    "content-hash": "e2dc436a6c024267de5cc8900b68e375",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -745,6 +745,74 @@
             },
             "time": "2023-08-08T05:53:35+00:00",
             "published-time": "2023-08-08T08:34:49+00:00"
+        },
+        {
+            "name": "fatlum/nativephp-push",
+            "version": "0.1.4",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/FatlumGjinofci/nativephp-push.git",
+                "reference": "30096c22f42503f7d5ccd38c3b3c77c86d7dc761"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/FatlumGjinofci/nativephp-push/zipball/30096c22f42503f7d5ccd38c3b3c77c86d7dc761",
+                "reference": "30096c22f42503f7d5ccd38c3b3c77c86d7dc761",
+                "shasum": ""
+            },
+            "require": {
+                "nativephp/mobile": "^3.2|^4.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^9.0|^10.0",
+                "phpunit/phpunit": "^11.0"
+            },
+            "suggest": {
+                "google/auth": "Server-side only: required by Lumi\\NativePush\\Server\\FcmSender to mint FCM v1 tokens. Run `composer require google/auth` on the machine that SENDS pushes."
+            },
+            "type": "nativephp-plugin",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Lumi\\NativePush\\PushServiceProvider"
+                    ]
+                },
+                "nativephp": {
+                    "manifest": "nativephp.json"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Lumi\\NativePush\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Fatlum Gjinofci",
+                    "email": "fgjinofci@gmail.com"
+                }
+            ],
+            "description": "Free FCM/APNs push notifications for NativePHP Mobile v3 and v4 — the native layer that the paid nativephp/mobile-firebase plugin charges for, wired into the existing (MIT) core PHP API.",
+            "homepage": "https://github.com/FatlumGjinofci/nativephp-push",
+            "keywords": [
+                "FCM",
+                "apns",
+                "firebase",
+                "nativephp",
+                "notifications",
+                "push"
+            ],
+            "support": {
+                "issues": "https://github.com/FatlumGjinofci/nativephp-push/issues",
+                "source": "https://github.com/FatlumGjinofci/nativephp-push"
+            },
+            "time": "2026-09-01T18:45:31+00:00",
+            "published-time": "2026-09-15T19:49:55+00:00"
         },
         {
             "name": "fruitcake/php-cors",

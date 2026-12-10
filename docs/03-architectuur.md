@@ -189,6 +189,17 @@ posts (met afbeeldingen), reacties en likes uit XAMPP-database `bewegingsapp` (v
 - **Afbeelding kiezen**: een gewone bestandsupload met voorbeeldweergave (`activities.js`).
 - Bij het verwijderen van een account worden ook de afbeeldingen verwijderd.
 
+## Scheldwoordenfilter (`App\Rules\NoProfanity`)
+
+Validatieregel die tekst met scheldwoorden weigert, met de woordenlijst in `config/profanity.php`
+(`words`: alleen als los woord; `fragments`: ook midden in een woord). De tekst wordt eerst gelijkgemaakt
+(kleine letters, geen accenten, `sh1t` → `shit`, `kuuut` → `kut`). Staat op: titel en beschrijving van een
+activiteit, reacties, "Over mij", naam en gebruikersnaam (registreren, account, profiel-resetlink). Niet
+op de toelichting bij een melding (daar mag iemand juist citeren wat er mis is) en niet in het
+admin-dashboard. Heeft de validator een jokerteken-melding (`'full_name.*'`), zet dan
+`'full_name.'.NoProfanity::class` ervóór, anders wint het jokerteken. De app hoeft niets te doen: de
+controle gebeurt op de site.
+
 ## Aanmelden en registreren (`AuthController`)
 
 - Eén pagina (`resources/views/auth/login.blade.php`) met twee panelen; `resources/js/login.js` wisselt

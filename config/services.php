@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Pushmeldingen naar de Android-app (App\Services\PushNotificationService): pad naar de JSON-sleutel
+    // van een Firebase-serviceaccount. Leeg = geen pushmeldingen. Nooit in git zetten.
+    'firebase' => [
+        'credentials' => env('FIREBASE_CREDENTIALS'),
+    ],
+
 ];

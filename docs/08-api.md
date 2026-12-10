@@ -48,6 +48,11 @@ Regels voor nieuwe endpoints:
 | POST | `/api/v1/register` | – | `email`, `username`, `full_name`, `password`, `password_confirmation`, `birth_date` (`JJJJ-MM-DD`), `device_name`? | 201 `{token, user}` · 422 `{message, errors}` |
 | GET | `/api/v1/me` | token | – | 200 `{data: user}` |
 | POST | `/api/v1/logout` | token | – | 204 |
+| POST | `/api/v1/push-token` | token | `token` (FCM), `platform`? (`android`/`ios`) | 200 `{message}` · 422 |
+| DELETE | `/api/v1/push-token` | token | `token` | 204 |
+
+Een pushtoken hoort bij het API-token waarmee het is aangemeld: `logout` (of een verlopen API-token)
+verwijdert het pushtoken ook. Zie "Pushmeldingen" in `09-android-app.md`.
 
 `user` (`UserResource`): `id`, `username`, `full_name`, `initials`, `email`, `about_me`, `birth_date`,
 `xp`, `rank`.

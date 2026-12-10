@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Models\ActivityComment;
 use App\Models\ActivityReport;
 use App\Models\User;
+use App\Rules\NoProfanity;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -90,7 +91,7 @@ class CommunityController extends Controller
                 'parent_id' => $requestedParentId,
             ],
             [
-                'body' => ['required', 'string', 'max:1000'],
+                'body' => ['required', 'string', 'max:1000', new NoProfanity],
                 'parent_id' => [
                     'nullable',
                     'integer',
@@ -100,6 +101,7 @@ class CommunityController extends Controller
                 ],
             ],
             [
+                'body.'.NoProfanity::class => NoProfanity::MESSAGE,
                 'body.max' => 'Een reactie mag maximaal 1000 tekens bevatten.',
                 'body.*' => 'Schrijf eerst een reactie.',
                 'parent_id.*' => 'Deze reactie kan niet worden beantwoord.',

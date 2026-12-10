@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Rules\NoProfanity;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,10 +40,11 @@ class AccountController extends Controller
         ];
 
         $validator = Validator::make($input, [
-            'full_name' => ['required', 'string', 'max:150'],
-            'username' => ['bail', 'required', 'string', 'regex:/\A[A-Za-z0-9_.-]{3,30}\z/', AuthController::uniqueIgnoringCase('username', $user->id)],
+            'full_name' => ['required', 'string', 'max:150', new NoProfanity],
+            'username' => ['bail', 'required', 'string', 'regex:/\A[A-Za-z0-9_.-]{3,30}\z/', new NoProfanity(NoProfanity::USERNAME_MESSAGE), AuthController::uniqueIgnoringCase('username', $user->id)],
             'email' => ['bail', 'required', 'string', 'email', 'max:254', AuthController::uniqueIgnoringCase('email', $user->id)],
         ], [
+            'full_name.'.NoProfanity::class => NoProfanity::NAME_MESSAGE,
             'full_name.*' => 'Vul een naam van maximaal 150 tekens in.',
             'username.required' => AuthController::USERNAME_MESSAGE,
             'username.string' => AuthController::USERNAME_MESSAGE,
@@ -72,6 +74,10 @@ class AccountController extends Controller
         if (mb_strlen($aboutMe) > 500) {
             return $this->back('Je stukje over jezelf mag maximaal 500 tekens bevatten.', 'error')
                 ->withInput($request->only('about_me'));
+        }
+
+        if (NoProfanity::contains($aboutMe)) {
+            return $this->back(NoProfanity::MESSAGE, 'error')->withInput($request->only('about_me'));
         }
 
         $request->user()->forceFill(['about_me' => $aboutMe])->save();

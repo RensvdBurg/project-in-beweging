@@ -107,6 +107,16 @@ class User extends Authenticatable
     }
 
     /**
+     * FCM-tokens van de toestellen waarop de app is ingelogd (pushmeldingen).
+     *
+     * @return HasMany<PushToken, $this>
+     */
+    public function pushTokens(): HasMany
+    {
+        return $this->hasMany(PushToken::class);
+    }
+
+    /**
      * Ranglijstvolgorde: meeste XP eerst; bij gelijke XP op gebruikersnaam en daarna ID.
      *
      * LOWER(): hoofdletters tellen niet mee, ongeacht de collatie van de database

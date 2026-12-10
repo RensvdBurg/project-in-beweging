@@ -1,5 +1,7 @@
 # 09 · Android-app (map `android/`)
 
+> De iOS-app (map `ios/`) is een kopie van deze app en werkt hetzelfde; verschillen in `10-ios-app.md`.
+
 De app is een **apart Laravel 13-project met NativePHP Mobile v4**. NativePHP stopt PHP en Laravel in de
 APK; de app draait dus op de telefoon. De app heeft **geen eigen gegevens**: alles gaat via de website
 naar MySQL op de server.

@@ -71,6 +71,8 @@ class PushNotificationService
                         // "url": de app (plugin nativephp/mobile-firebase) opent dit adres bij een tik.
                         'data' => ['url' => $url],
                         'android' => ['priority' => 'high'],
+                        // iOS (APNs via Firebase): met geluid, zoals op Android.
+                        'apns' => ['payload' => ['aps' => ['sound' => 'default']]],
                     ],
                 ]);
         } catch (ConnectionException|RuntimeException $exception) {

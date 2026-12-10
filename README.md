@@ -4,8 +4,8 @@ Jongeren die leren voor een zittend beroep, zoals programmeren, lopen risico op 
 langdurig zitten. UpMove stimuleert gezonde gewoontes door leerdoelen te combineren met korte beweegpauzes.
 
 Gebouwd met **Laravel 13** en **Tailwind CSS 4**. Alle gegevens staan in **MySQL** (XAMPP) en de pagina's
-lezen en schrijven die rechtstreeks. De Android-app staat in de map `android/`, toont dezelfde schermen en praat via de
-API onder `/api/v1`; zie `docs/08-api.md` en `docs/09-android-app.md`.
+lezen en schrijven die rechtstreeks. De Android-app staat in de map `android/` en de iOS-app in `ios/`; ze tonen dezelfde schermen en praten via de
+API onder `/api/v1`; zie `docs/08-api.md`, `docs/09-android-app.md` en `docs/10-ios-app.md`.
 
 ## Nodig
 

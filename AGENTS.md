@@ -2,7 +2,8 @@
 
 Laravel 13-website met een API (`/api/v1`, zie `docs/08-api.md`) voor de Android-app in de map
 `android/` (apart Laravel-project met NativePHP Mobile; eigen regels in `android/AGENTS.md`, uitleg in
-`docs/09-android-app.md`). Alle UI-teksten en code-commentaar zijn in het
+`docs/09-android-app.md`) en de iOS-app in de map `ios/` (kopie daarvan; `ios/AGENTS.md`,
+`docs/10-ios-app.md`). Alle UI-teksten en code-commentaar zijn in het
 **Nederlands**.
 
 Lees eerst `docs/03-architectuur.md` (routes, schema, bedrijfsregels) en `docs/04-styling.md`.
